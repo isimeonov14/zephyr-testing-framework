@@ -1,0 +1,23 @@
+
+manifest:
+  version: "0.13"
+
+  self:
+    path: zephyr-testing-framework
+
+  remotes:
+    - name: ncs
+      url-base: https://github.com/nrfconnect
+
+  # Enable wireless simulation and testing modules
+  group-filter:
+    - +babblesim
+    - +testing
+
+  projects:
+    - name: nrf
+      remote: ncs
+      repo-path: sdk-nrf
+      path: nrf
+      revision: main
+      import: true

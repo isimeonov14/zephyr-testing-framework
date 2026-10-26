@@ -1,0 +1,3 @@
+// Renode stock nRF52840 model sensor attachment.
+// Zephyr &i2c0 maps to TWI0 at 0x40003000.
+lsm6dso: Antmicro.Renode.Peripherals.Sensors.LSM6DSO_IMU @ twi0 0x6a

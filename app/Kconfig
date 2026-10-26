@@ -1,0 +1,27 @@
+mainmenu "LSM6DSO example application"
+
+source "Kconfig.zephyr"
+
+menu "IMU application"
+
+config IMU_APP_SAMPLE_PERIOD_MS
+	int "Delay between sample requests (ms)"
+	range 1 60000
+	default 1000
+	help
+	  Sleep time between completed reads. Sensor I/O and console output add
+	  latency; this is not a precise sample rate or the sensor hardware ODR.
+
+config IMU_APP_MAX_FAILURES
+	int "Maximum consecutive acquisition failures"
+	range 1 1000
+	default 3
+	help
+	  Stop the sampling loop at this threshold. A successful sample resets
+	  the counter. The application does not reset or power-cycle the sensor.
+
+module = IMU_APP
+module-str = IMU application
+source "subsys/logging/Kconfig.template.log_config"
+
+endmenu

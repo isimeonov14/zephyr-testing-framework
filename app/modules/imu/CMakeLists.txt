@@ -1,0 +1,6 @@
+if(CONFIG_PORTABLE_IMU)
+  zephyr_library()
+  zephyr_include_directories(include)
+  zephyr_library_sources(src/imu.c)
+  zephyr_library_sources_ifdef(CONFIG_PORTABLE_IMU_FORMAT src/format.c)
+endif()

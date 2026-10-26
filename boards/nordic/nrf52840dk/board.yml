@@ -1,0 +1,5 @@
+board:
+  extend: nrf52840dk
+  variants:
+    - name: renode
+      qualifier: nrf52840

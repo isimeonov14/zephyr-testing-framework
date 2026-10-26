@@ -1,0 +1,16 @@
+menuconfig PORTABLE_IMU
+	bool "Portable IMU acquisition"
+	depends on SENSOR && MULTITHREADING
+	help
+	  Synchronous, serialized acquisition of accelerometer and gyroscope
+	  samples using the Zephyr sensor API. The caller supplies the device.
+
+if PORTABLE_IMU
+
+config PORTABLE_IMU_FORMAT
+	bool "Fixed-point sample formatting"
+	default y
+	help
+	  Format signed micro-unit values without floating-point support.
+
+endif

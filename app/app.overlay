@@ -1,0 +1,19 @@
+/* Nordic nRF52840 DK's i2c0 is already enabled in the base DTS. */
+/ {
+    aliases {
+        imu0 = &lsm6dso;
+    };
+};
+
+&i2c0 {
+    status = "okay";
+    lsm6dso: imu@6a {
+        compatible = "st,lsm6dso";
+        status = "okay";
+        reg = <0x6a>;
+        /* Polling: no irq-gpios needed for the first demo. */
+
+        accel-odr = <4>;
+        gyro-odr = <4>;
+    };
+};

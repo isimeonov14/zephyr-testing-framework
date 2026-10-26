@@ -1,0 +1,20 @@
+# folders
+build/
+.vscode/
+docs/_build/
+build*/
+env/
+
+# Build / test outputs
+test_results/
+twister-out*
+
+# imported via west
+app/drivers/
+app/common
+external/
+
+# workspace files
+compile_commands.json
+build_info.yml
+*.code-workspace

@@ -1,0 +1,19 @@
+tests:
+  portable_imu.acquisition:
+    tags:
+      - imu
+      - sensor
+    integration_platforms:
+      - native_sim
+    harness: ztest
+    timeout: 60
+  portable_imu.acquisition.no_format:
+    tags:
+      - imu
+      - sensor
+    integration_platforms:
+      - native_sim
+    extra_configs:
+      - CONFIG_PORTABLE_IMU_FORMAT=n
+    harness: ztest
+    timeout: 60

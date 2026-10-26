@@ -1,0 +1,27 @@
+:name: nRF52840 LSM6DSO I2C
+:description: Zephyr IMU emulation using nRF52840 and LSM6DSO
+
+using sysbus
+
+$name?="nrf52840_lsm6dso"
+mach create $name
+
+# Load the Nordic SoC and I2C sensor
+machine LoadPlatformDescription @platforms/cpus/nrf52840.repl
+machine LoadPlatformDescription $ORIGIN/lsm6dso.repl
+
+# Open UART0 terminal to display Zephyr output
+showAnalyzer uart0
+
+# Optional: detailed I2C debugging
+logLevel -1 twi0
+logLevel -1 twi0.lsm6dso
+
+# Load firmware into emulated memory
+macro reset
+"""
+    sysbus LoadELF $elf
+"""
+
+runMacro $reset
+

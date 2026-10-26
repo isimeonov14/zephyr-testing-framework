@@ -1,0 +1,100 @@
+# Portable IMU module
+
+A reusable Zephyr library for synchronous six-axis sensor acquisition. It contains
+no board aliases, bus register access, sampling thread, console output, or heap
+allocation. It uses the Zephyr sensor API, so I2C and SPI transport and hardware
+configuration remain the sensor driver's responsibility.
+
+## Integration
+
+Copy this directory unchanged into another repository, or make it a west project.
+The `zephyr/module.yml` registers its CMake and Kconfig files. For a local copy,
+append its path **before** `find_package(Zephyr ...)` in the application:
+
+```cmake
+list(APPEND EXTRA_ZEPHYR_MODULES "${CMAKE_CURRENT_SOURCE_DIR}/modules/imu")
+find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+```
+
+Enable `CONFIG_SENSOR=y`, `CONFIG_PORTABLE_IMU=y`, and the appropriate sensor
+driver in `prj.conf`. `CONFIG_PORTABLE_IMU_FORMAT` optionally adds decimal
+formatting and defaults to `y`. Configure wiring, range and hardware ODR in the
+application's devicetree according to the selected driver's bindings.
+
+```c
+#include <imu/imu.h>
+#include <zephyr/devicetree.h>
+
+static struct imu_context imu;
+
+int read_one(struct imu_sample *sample)
+{
+    /* Initialize once at startup, before calling read_one(). */
+    return imu_read(&imu, sample);
+}
+
+int initialize_imu(void)
+{
+    return imu_init(&imu, DEVICE_DT_GET(DT_ALIAS(imu0)));
+}
+```
+
+The alias above is an application choice. The module accepts a device pointer
+and has no devicetree requirement of its own.
+
+## Contracts and boundaries
+
+- One zero-initialized context per physical sensor; multiple sensors are supported.
+- Initialize once in thread context before readers start. Initialization may be
+  retried after failure; repeated successful initialization returns `-EALREADY`.
+- The caller owns the context and output storage. Never copy an initialized
+  context or mutate its implementation fields. No shutdown is necessary because
+  the module owns no thread, heap, or power-management reference.
+- Concurrent reads through one context are serialized across fetch and both
+  channel reads. Other code must not access the same driver's sample cache
+  directly. Initialization and external driver configuration are not concurrent.
+- A successful read commits both complete XYZ triplets. Any error leaves the
+  output unchanged. Errors propagate without hidden retries.
+- Signed fixed-point units are micro-metres/s^2 and micro-radians/s; values outside
+  int32_t return `-ERANGE`. Axes remain in the sensor's native coordinate frame.
+- Drivers must support synchronous sample fetch, ACCEL_XYZ and GYRO_XYZ. Init
+  checks readiness; channel support is checked on read. Pass only sensor devices.
+- Driver I/O is synchronous, potentially blocking, and has no module-level
+  timeout. Reads are thread-only. There is no FIFO, trigger, calibration, fusion,
+  timestamp, or promise of simultaneous physical sampling.
+
+A mutex and explicit calls fit the current one-producer application. A dedicated
+worker, queue, or zbus channel can be added by an application that needs streaming
+or multiple consumers without coupling those policies to sensor acquisition.
+
+## Tests
+
+`tests/acquisition` is a standalone ztest application with fake sensor devices
+registered through Zephyr's device model. Tests cover initialization, error
+propagation, unchanged output on failure, signed units, every axis's range limits,
+independent instances, concurrent readers, formatting boundaries and capacity.
+The second Twister scenario verifies acquisition with formatting disabled.
+
+From an initialized west workspace, inside its matching SDK toolchain environment:
+
+```sh
+west twister -T zephyr-testing-framework/app/modules/imu/tests/acquisition \
+  -p native_sim -O zephyr-testing-framework/build/tests/imu
+```
+
+Run these tests in a prepared Linux environment or Linux Docker container.
+The command assumes this repository is named `zephyr-testing-framework` in the
+west workspace. When copying the module elsewhere, adjust the test and output
+paths. The standalone test CMakeLists.txt locates the module relative to itself.
+See the repository's [testing guide](../../../docs/testing.md) for prerequisites
+and the distinction between module tests and the application system test.
+
+## Doxygen
+
+API comments live in the public headers beside the declarations. The repository's
+`docs/Doxyfile` generates documentation for the module and application interfaces
+into `docs/_build/html`. See [documentation generation](../../../docs/documentation.md).
+Documentation warnings fail generation. The headers document parameters, units,
+ownership, errors and threading restrictions. If you extract the module into its
+own repository, point that repository's Doxyfile at this module's `include` folder
+and `README.md`; the C library does not depend on the documentation build.
