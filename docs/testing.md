@@ -9,16 +9,25 @@ The module tests and application system test have separate entry points.
 
 ## Module tests on Linux / Docker
 
+The [Dev Container](container.md) includes the workspace, SDK, and test tools.
+Use **Container: test IMU (native_sim)** in VS Code, or run:
+
+```sh
+cd /workspace
+west twister -T zephyr-testing-framework/app/modules/imu/tests/acquisition \
+  -p native_sim -O zephyr-testing-framework/build/container/tests/imu --inline-logs
+```
+
+For an independently prepared Linux environment, the following host instructions
+use `build/tests/imu` instead.
+
 Use a Linux environment with an initialized west workspace, a Linux-compatible
 SDK/toolchain, Zephyr's Python test dependencies, and the host C toolchain and
 libraries required by the selected `native_sim` target.
 
-For Docker, expose the **whole west workspace** to the container, including
-`.west`, `zephyr`, `nrf`, dependency modules, and this repository. Mounting only
-the application repository is insufficient for the existing west workspace.
-The Windows compiler executables are not the Linux toolchain. This repository
-does not currently provide a ready-to-run Dockerfile; the commands assume your
-container environment is already prepared.
+The supplied image already contains `.west`, `zephyr`, `nrf`, and dependency
+modules. Only this repository is bind-mounted into it. Other container setups
+must also provide the complete west workspace and a Linux toolchain.
 
 Run from the west workspace root inside that environment. For example, if mounted
 at `/work/zephyr_workspace`:
@@ -54,9 +63,14 @@ not additional source tests.
 
 ## Application system test
 
-The original application-level Robot test is kept in `tests/renode/robot`.
+The application-level Robot test is kept in `app/tests/system/renode/imu.robot`.
 It boots the application in Renode, checks the LSM6DSO identity, and verifies the
 sample-output protocol. It is independent of the Linux module-test command above.
+
+In the supplied container, run `./scripts/run-demo.sh` from the repository root.
+It selects this scenario, preserves reports in `build/container/tests/system`,
+and returns Twister's exit code. See [Container development](container.md) for
+the report layout.
 
 In a matching SDK environment with Renode and Robot installed, from the workspace
 root:
@@ -72,7 +86,3 @@ west twister -T zephyr-testing-framework/app \
 The explicit `-s renode.i2c.sensor` matters: module tests now live underneath `app`
 too, and Twister discovers tests recursively. The scenario filter selects only
 the application system test.
-
-The temporary `tests/imu_renode` wrapper has been removed. This layout cleanup
-does not execute either test suite; run the Linux module tests in your prepared
-container to validate that platform.

@@ -19,5 +19,5 @@ manifest:
       remote: ncs
       repo-path: sdk-nrf
       path: nrf
-      revision: main
+      revision: aa73761e2d9f77f727009384baa7ecde615c9ee6
       import: true

@@ -21,15 +21,21 @@ int app_run(void)
 
 	/* These console markers are the existing Robot acceptance-test protocol. */
 	printk("IMU_SYS_TEST_START board=%s sensor=LSM6DSO bus=I2C\n", CONFIG_BOARD);
+
 	rc = app_board_check_identity(&identity);
-	if (rc == 0) {
-		rc = imu_init(&context, app_board_imu());
-	}
 	if (rc != 0) {
-		printk("IMU_INIT_FAIL rc=%d whoami=0x%02x\n", rc, identity);
-		LOG_ERR("IMU startup failed (%d)", rc);
-		return rc;
+	    printk("IMU_IDENTITY_FAIL rc=%d whoami=0x%02x\n", rc, identity);
+	    LOG_ERR("IMU identity check failed (%d)", rc);
+	    return rc;
 	}
+
+	rc = imu_init(&context, app_board_imu());
+	if (rc != 0) {
+	    printk("IMU_INIT_FAIL rc=%d whoami=0x%02x\n", rc, identity);
+	    LOG_ERR("IMU startup failed (%d)", rc);
+	    return rc;
+	}
+
 	printk("WHO_AM_I: 0x%02x\n", identity);
 	printk("IMU_INIT_OK\n");
 
@@ -49,6 +55,7 @@ int app_run(void)
 			continue;
 		}
 		failures = 0;
+		
 		rc = app_telemetry_sample(&sample);
 		if (rc != 0) {
 			LOG_ERR("Sample formatting failed (%d)", rc);

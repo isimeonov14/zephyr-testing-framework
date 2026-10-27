@@ -7,6 +7,10 @@ menuconfig PORTABLE_IMU
 
 if PORTABLE_IMU
 
+module = PORTABLE_IMU
+module-str = portable IMU
+source "subsys/logging/Kconfig.template.log_config"
+
 config PORTABLE_IMU_FORMAT
 	bool "Fixed-point sample formatting"
 	default y

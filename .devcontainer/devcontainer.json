@@ -1,0 +1,34 @@
+{
+  "name": "Zephyr testing (local image)",
+  "build": {
+    "dockerfile": "../docker/Dockerfile",
+    "context": "..",
+    "options": ["--platform=linux/amd64"]
+  },
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace/zephyr-testing-framework,type=bind",
+  "workspaceFolder": "/workspace/zephyr-testing-framework",
+  "remoteUser": "developer",
+  "updateRemoteUserUID": true,
+  "init": true,
+  "runArgs": ["--platform=linux/amd64", "--cap-add=SYS_PTRACE"],
+  "postStartCommand": "bash scripts/check-environment.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cpptools",
+        "ms-vscode.cmake-tools",
+        "ms-python.python"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "python.defaultInterpreterPath": "/opt/venv/bin/python",
+        "cmake.configureOnOpen": false,
+        "cmake.sourceDirectory": "${workspaceFolder}/app",
+        "cmake.buildDirectory": "${workspaceFolder}/build/container/app",
+        "C_Cpp.default.compilerPath": "/opt/zephyr-sdk-1.0.1/gnu/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc",
+        "C_Cpp.default.compileCommands": "${workspaceFolder}/build/container/app/compile_commands.json",
+        "C_Cpp.default.intelliSenseMode": "linux-gcc-arm"
+      }
+    }
+  }
+}

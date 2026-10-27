@@ -1,6 +1,8 @@
 # folders
 build/
-.vscode/
+.vscode/*
+!.vscode/tasks.json
+!.vscode/launch.json
 docs/_build/
 build*/
 env/

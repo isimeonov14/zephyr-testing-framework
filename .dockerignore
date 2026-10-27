@@ -1,0 +1,7 @@
+# Only dependency/build inputs belong in the image. Source is bind-mounted.
+**
+!docker/
+!docker/Dockerfile
+!docker/requirements.txt
+!docker/renode-test.sh
+!west.yml

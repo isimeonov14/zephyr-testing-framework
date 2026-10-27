@@ -1,7 +1,7 @@
 # Portable IMU module
 
 A reusable Zephyr library for synchronous six-axis sensor acquisition. It contains
-no board aliases, bus register access, sampling thread, console output, or heap
+no board aliases, bus register access, sampling thread, sample telemetry, or heap
 allocation. It uses the Zephyr sensor API, so I2C and SPI transport and hardware
 configuration remain the sensor driver's responsibility.
 
@@ -66,6 +66,44 @@ and has no devicetree requirement of its own.
 A mutex and explicit calls fit the current one-producer application. A dedicated
 worker, queue, or zbus channel can be added by an application that needs streaming
 or multiple consumers without coupling those policies to sensor acquisition.
+
+## Logging
+
+The Zephyr adapter registers the logging source `portable_imu`. Enable logging
+in the consuming application's `prj.conf`:
+
+```ini
+CONFIG_LOG=y
+CONFIG_LOG_DEFAULT_LEVEL=3
+```
+
+By default, the module inherits `CONFIG_LOG_DEFAULT_LEVEL`: 0 disables logging,
+1 includes errors, 2 adds warnings, 3 adds information, and 4 adds debug messages.
+The current application already enables logging at level 3 (Info).
+
+To override the level for this module only, select one of the generated Kconfig
+choices, for example:
+
+```ini
+CONFIG_PORTABLE_IMU_LOG_LEVEL_DBG=y
+```
+
+Use `_ERR`, `_WRN`, `_INF`, or `_OFF` instead of `_DBG` for other levels; remove
+the override or select `CONFIG_PORTABLE_IMU_LOG_LEVEL_DEFAULT=y` to inherit the
+application default again. Select only one choice. The derived integer
+`CONFIG_PORTABLE_IMU_LOG_LEVEL` is used by the C code; configure the choices
+rather than assigning that integer directly. Global logging caps and runtime
+filters, if configured by the application, can further restrict output.
+
+Info logs report successful initialization. Error logs report device readiness
+and mutex failures. Debug logs identify failed fetches, channel reads, and
+out-of-range axes. Successful samples are not logged on every read; the application
+owns sample telemetry, retries, and reporting of recurring read failures.
+Return values and the unchanged-output-on-error contract remain the API for
+handling failures. The application chooses the logging backend (for example UART).
+
+With `CONFIG_LOG=n`, logging is compiled out and acquisition remains available.
+`format.c` remains standalone ISO C and does not depend on Zephyr logging.
 
 ## Tests
 

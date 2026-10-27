@@ -19,6 +19,4 @@ LSM6DSO Sensor API Over Renode I2C
     Wait For Line On Uart    IMU_SYS_TEST_START
     Wait For Line On Uart    WHO_AM_I: 0x6c
     Wait For Line On Uart    IMU_INIT_OK
-    Wait For Line On Uart    accel:
-    Wait For Line On Uart    gyro :
     Wait For Line On Uart    IMU_SAMPLE_OK

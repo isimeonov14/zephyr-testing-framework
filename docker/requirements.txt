@@ -1,0 +1,7 @@
+# Environment-level pins. SDK dependencies come from the pinned west checkout.
+# Renode 1.17.0 pins Robot Framework 6.1 in its own requirements file.
+pip==25.3
+setuptools==80.9.0
+wheel==0.45.1
+west==1.5.0
+robotframework==6.1

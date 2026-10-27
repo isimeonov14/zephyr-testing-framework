@@ -1,25 +1,33 @@
 # Zephyr Testing Framework
 
-A practical reference for testing Zephyr-based embedded software. This repository
-explores and integrates complementary approaches: **Ztest with native_sim**,
-**Renode emulation**, **Unity**, and **CMock**.
+This is a repository that provides a reference framework for building and testing modular Zephyr applications without the need of physical hardware, while giving the basis for automatic CI on github.
+
+## What one can expect to see here?
+
+- Portable Zephyr applciation that reads an **ST-LMS6DSO** IMU continously.
+- Example of modular Zephyr development structure that enables ease of testing.
+- The utilization of the **Twister** test runner for various harnesses.
+- Hardware Emulation of the complete system through **Renode**. 
+- Examples of using **Cmock** and **Unity**
+- Examples of using **Ztest** 
+- Automated testing through **GitHub Actions**
 
 The goal is to demonstrate how these tools fit into one development workflow,
 from isolated C unit tests to module integration and complete application tests.
-Each approach should have a runnable example, clear configuration, documented
+Each approach has a runnable example, clear configuration, documented
 commands, and an explanation of what it verifies and where its limits are.
 
 The repository is under active development. Ztest and Renode examples are present;
 Unity and CMock integration are planned. The aim is a complete testing reference,
 not a claim that every approach is already implemented.
 
-## What this repository explores
+## What this repository explores?
 
 These tools serve different roles and can be combined:
 
 | Approach | Role | Intended use in this repository | Current status |
 | --- | --- | --- | --- |
-| Ztest + `native_sim` | Zephyr test framework running in a host-native Zephyr environment | Test module contracts, kernel interactions, and error handling using controlled dependencies | IMU acquisition suite and Linux execution configuration present |
+| Ztest + `native_sim` | Zephyr test framework running in a host-native Zephyr environment | Test module contracts, kernel interactions, and error handling using controlled dependencies | IMU acquisition suite runnable in the Dev Container |
 | Renode + Robot Framework | Hardware emulation with scripted system checks | Run target firmware against emulated peripherals and verify application behavior | LSM6DSO application system test present |
 | Unity | C unit-test framework | Test focused C functions and logic with minimal dependencies | Planned |
 | CMock | Generator of C mocks and stubs from header interfaces | Control dependency responses and verify interactions in isolated tests, alongside Unity | Planned |
@@ -30,11 +38,10 @@ assertions; CMock supplies test doubles; `native_sim` and Renode provide executi
 environments. They address different parts of the testing workflow.
 
 The existing IMU tests use hand-written fake sensor devices. They do not yet use
-CMock. Providing a `native_sim` configuration is also separate from validating it
-in a particular Linux or Docker environment; run the suite in your environment
-and inspect its reports.
+CMock. The supplied Dev Container supports both existing test entry points; see
+[Testing](docs/testing.md) for their scope and commands.
 
-## Shared example: a modular IMU application
+## Example: a modular IMU application
 
 The current example reads an LSM6DSO accelerometer and gyroscope through Zephyr's
 sensor API. Application code handles startup, polling, failure policy, and console
@@ -75,6 +82,9 @@ zephyr-testing-framework/
 |   `-- testcase.yaml          # Twister configuration for the application system test
 |-- boards/                    # Custom Renode board variant and emulation support
 |-- docs/                      # Build/test guides and Doxygen configuration
+|-- docker/                    # Image and Python tool version pins
+|-- .devcontainer/             # VS Code container configuration
+|-- scripts/run-demo.sh        # One-command Twister + Renode + Robot demo
 |-- requirements.txt           # Existing project Python dependency list
 `-- west.yml                   # NCS/Zephyr workspace manifest
 ```
@@ -85,10 +95,29 @@ its own CMake, Kconfig, and Zephyr metadata so it can be extracted independently
 
 ## Getting started
 
-This is a manifest repository inside an initialized west workspace containing
-`zephyr/`, `nrf/`, and their dependencies. Use a matching SDK/toolchain environment.
-The commands in the guides run from the **west workspace root**, one directory
-above this repository, and assume its directory is named `zephyr-testing-framework`.
+Install Docker (Linux containers), VS Code, and its Dev Containers extension.
+The image currently targets x86-64 Windows and Linux hosts.
+
+1. Clone this repository and open its root folder in VS Code.
+2. Run **Dev Containers: Reopen in Container**. The first image build downloads
+   the pinned SDK, tools, and west dependencies; subsequent opens reuse them.
+3. In the container terminal, run:
+
+   ```sh
+   ./scripts/run-demo.sh
+   ```
+
+4. Inspect `build/container/tests/system/twister.json`, `twister.xml`, and the
+   per-scenario Robot `report.html` and `log.html` files. These remain on the host.
+
+### Or if working in VS Code, there are prepared shortcuts for the demo: 
+
+Use **Terminal: Run Task** for firmware builds, the Renode demo, native_sim module
+tests, or Doxygen generation. **Ctrl+Shift+B** builds the firmware.
+See [Container development](docs/container.md) for setup, debugging, image
+management, and a Docker-only alternative. No host west workspace is required.
+
+### For development with an existing host SDK installation:
 
 1. Read [Building the application](docs/building.md) for the workspace layout,
    firmware build command, and Windows toolchain launcher.
@@ -99,24 +128,15 @@ above this repository, and assume its directory is named `zephyr-testing-framewo
 4. Follow [Documentation generation](docs/documentation.md) to build the Doxygen API
    reference locally.
 
-For Docker-based testing, use a prepared Linux container with the complete west
-workspace and a Linux-compatible toolchain. A ready-to-run Docker image or
-Dev Container configuration is not currently supplied by this repository.
-
-Twister discovers tests recursively. Because `app` also contains module tests,
-select the intended test directory, platform, and scenario explicitly rather
-than assuming every test runs on the same target. The testing guide gives commands
-for each supported entry point.
-
 ## Integration goals
 
-The next steps toward a complete testing workflow are:
+The next goals are to demonstrate the capaibility of various testing tools in a Zephyr workflow that make native host testing extremly useful and complementary to HIL testing.
 
-- Add Unity examples for isolated C logic.
-- Add CMock-generated mocks to exercise dependency failures and interaction contracts.
+### What to look for?
+- Many examples of tool utilizations, such as hardware emulation, radio simulations and their integration with a test runner, such as Twister.
 - Compare isolation, execution time, setup effort, and fault coverage across approaches.
 - Extend application tests beyond startup and output markers to behavior and failure cases.
-- Provide a reproducible Linux/Docker environment and automated CI execution with reports.
+- Add automated CI execution and publish a prebuilt development image later.
 
 Each new example should identify the code under test, which dependencies are real
 or replaced, how to run it, and what its result establishes. Emulation and host
@@ -127,18 +147,20 @@ behavior, real sensor timing, or power consumption.
 
 | Output | Location relative to this repository |
 | --- | --- |
-| Application firmware and compilation database | `build/app/` |
-| Module test builds and reports | `build/tests/imu/` |
-| Application system-test builds and reports | `build/tests/system/` |
+| Container firmware and compilation database | `build/container/app/` |
+| Container module test builds and reports | `build/container/tests/imu/` |
+| Container system-test builds and reports | `build/container/tests/system/` |
+| Existing host builds and test reports | `build/app/`, `build/tests/` |
 | Generated Doxygen HTML | `docs/_build/html/` |
 
 These directories are ignored by Git and are created by the corresponding tools.
 Documentation sources and configuration are committed; generated HTML is not.
-VS Code reads `build/app/compile_commands.json` after the first firmware build.
+Container IntelliSense uses `build/container/app/compile_commands.json` after
+the first firmware build. Container and host CMake caches are kept separately.
 
-The manifest currently tracks NCS `main`. Reproducible test results require
-recording the SDK revision and tool versions; a stable reference or CI release
-should use a reviewed, immutable SDK pin.
+`west.yml` pins the NCS commit used by the working application. The Dockerfile
+pins Zephyr SDK and Renode releases; the image records its resolved west manifest
+and Python package versions under `/opt/ztf/`.
 
 ## Tool references
 

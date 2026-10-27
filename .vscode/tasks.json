@@ -1,0 +1,40 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Container: build firmware",
+      "type": "process",
+      "command": "west",
+      "args": ["build", "--no-sysbuild", "-b", "nrf52840dk/nrf52840/renode", "-d", "${workspaceFolder}/build/container/app", "${workspaceFolder}/app"],
+      "options": {"cwd": "/workspace"},
+      "group": {"kind": "build", "isDefault": true},
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Container: run Renode demo",
+      "type": "process",
+      "command": "bash",
+      "args": ["${workspaceFolder}/scripts/run-demo.sh"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Container: test IMU (native_sim)",
+      "type": "process",
+      "command": "west",
+      "args": ["twister", "-T", "${workspaceFolder}/app/modules/imu/tests/acquisition", "-p", "native_sim", "-O", "${workspaceFolder}/build/container/tests/imu", "--inline-logs"],
+      "options": {"cwd": "/workspace"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Container: generate documentation",
+      "type": "process",
+      "command": "doxygen",
+      "args": ["Doxyfile"],
+      "options": {"cwd": "${workspaceFolder}/docs"},
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,5 +1,10 @@
 # Build the application
 
+For the prepared Linux environment on Windows or Linux, start with
+[Container development](container.md). Inside that container, use
+**Container: build firmware** or the command in that guide. Container output goes
+to `build/container/app`; the host instructions below use `build/app`.
+
 ## Environment and working directory
 
 Use an initialized west workspace and its matching Nordic/Zephyr toolchain.

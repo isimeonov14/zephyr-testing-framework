@@ -31,13 +31,22 @@ int app_board_check_identity(uint8_t *identity)
 	if (identity == NULL) {
 		return -EINVAL;
 	}
+	
 	if (!device_is_ready(imu_device) || !i2c_is_ready_dt(&imu_bus)) {
 		return -ENODEV;
 	}
+
+	// Read the WHO_AM_I register from the LSM6DSO sensor over I2C
 	rc = i2c_reg_read_byte_dt(&imu_bus, LSM6DSO_WHO_AM_I_REG, &value);
 	if (rc != 0) {
 		return rc;
 	}
+
 	*identity = value;
-	return value == LSM6DSO_WHO_AM_I_VALUE ? 0 : -ENODEV;
+
+	if (value != LSM6DSO_WHO_AM_I_VALUE) {
+		return -ENODEV;
+	} else {
+		return 0;
+	}
 }
