@@ -4,17 +4,12 @@ menuconfig PORTABLE_IMU
 	help
 	  Synchronous, serialized acquisition of accelerometer and gyroscope
 	  samples using the Zephyr sensor API. The caller supplies the device.
+	  Includes fixed-point formatting without floating-point support.
 
 if PORTABLE_IMU
 
 module = PORTABLE_IMU
 module-str = portable IMU
 source "subsys/logging/Kconfig.template.log_config"
-
-config PORTABLE_IMU_FORMAT
-	bool "Fixed-point sample formatting"
-	default y
-	help
-	  Format signed micro-unit values without floating-point support.
 
 endif

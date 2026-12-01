@@ -1,0 +1,39 @@
+# clangd project configuration (version controlled, no machine-specific paths).
+# Consumed by the Claude Code clangd-lsp plugin and by any editor running clangd.
+#
+# Compilation database: a Windows-host build of the application into build/clangd/app
+# (git-ignored). Zephyr's generated headers (zephyr/autoconf.h, devicetree_generated.h,
+# syscalls/*.h) only exist after that build has completed. Regenerate after changing
+# Kconfig, devicetree overlays, CMake files or the SDK. Command: CLAUDE.md, section
+# "C/C++ language intelligence (clangd)".
+#
+# clangd >= 13 honours CompilationDatabase below. clangd 12 (currently first on the
+# machine PATH, D:\LLVM\bin) ignores that key, so the regeneration step also copies the
+# database to the repository root (compile_commands.json, already git-ignored), where
+# every clangd version finds it by walking up from the source file.
+#
+# Target: clangd infers the cross target from the compiler name in the database
+# (arm-zephyr-eabi-gcc -> arm-zephyr-eabi), so this file does not force a --target and
+# remains valid for other targets (riscv64-zephyr-elf, native_sim host gcc).
+#
+# Sysbuild / multi-image: a sysbuild build writes one database per image, e.g.
+# <build>/<app-dir-name>/compile_commands.json and <build>/mcuboot/compile_commands.json.
+# Point CompilationDatabase at the image whose sources you are editing, or add a
+# fragment per image source tree, for example:
+#   ---
+#   If:
+#     PathMatch: ../bootloader/mcuboot/.*
+#   CompileFlags:
+#     CompilationDatabase: build/clangd/sysbuild/mcuboot
+CompileFlags:
+  CompilationDatabase: build/clangd/app
+  Remove:
+    # GCC-only options emitted by Zephyr's GCC toolchain support; clang rejects them
+    # with "Unknown argument" and would mark every file as erroneous.
+    - -fno-printf-return-value
+    - -fno-reorder-functions
+    - -fno-defer-pop
+    - -mfp16-format=*
+    - --param=*
+    - -specs=*
+    - -fdiagnostics-color=*

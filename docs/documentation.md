@@ -2,8 +2,8 @@
 
 Documentation has two source locations with different purposes:
 
-- API comments remain beside declarations in `app/modules/imu/include/imu` and
-  `app/src/*.h`, where changes to code and its contract can be reviewed together.
+- API comments remain beside declarations in `app/modules/imu/include/imu.h` and
+  `app/include/application.h`, where code and its contract can be reviewed together.
 - This `docs` directory holds the human-written guides and the Doxygen build
   configuration, `Doxyfile`.
 

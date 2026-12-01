@@ -1,6 +1,6 @@
 /**
  * @file
- * @brief Portable, synchronous six-axis IMU acquisition.
+ * @brief Portable six-axis IMU acquisition and fixed-point formatting.
  * @defgroup portable_imu Portable IMU
  * @{
  */
@@ -8,6 +8,7 @@
 #define PORTABLE_IMU_IMU_H_
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <zephyr/device.h>
 #include <zephyr/kernel.h>
@@ -80,6 +81,25 @@ int imu_init(struct imu_context *context, const struct device *device);
  * @return Other negative errno propagated from the driver or mutex.
  */
 int imu_read(struct imu_context *context, struct imu_sample *sample);
+
+/** Buffer size including NUL, sufficient for any int32_t micro-unit value. */
+#define IMU_FORMAT_MICRO_SIZE 13
+
+/**
+ * @brief Format micro-units as signed decimal with six fractional digits.
+ *
+ * For example, -1 becomes "-0.000001". Reentrant with independent output
+ * buffers; uses no heap or floating-point arithmetic. Always included with
+ * the IMU module.
+ *
+ * @param value Signed value in micro-units.
+ * @param out Caller-owned writable buffer. Unchanged on error.
+ * @param len Buffer capacity in bytes, including the terminating NUL.
+ * @retval 0 Complete NUL-terminated result written.
+ * @retval -EINVAL NULL buffer or zero capacity.
+ * @retval -ENOSPC Capacity is insufficient; no partial output is written.
+ */
+int imu_format_micro(int32_t value, char *out, size_t len);
 
 #ifdef __cplusplus
 }

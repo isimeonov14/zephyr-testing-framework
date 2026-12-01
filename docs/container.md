@@ -27,6 +27,7 @@ VS Code's **Terminal: Run Task** menu provides:
 | Container: build firmware (also Ctrl+Shift+B) | `build/container/app/` |
 | Container: run Renode demo | `build/container/tests/system/` |
 | Container: test IMU (native_sim) | `build/container/tests/imu/` |
+| Container: test Unity and CMock (native_sim) | `build/container/tests/uc/` |
 | Container: generate documentation | `docs/_build/html/` |
 
 Equivalent firmware build, from the container terminal:
@@ -172,7 +173,7 @@ and the VS Code Dev Containers CLI 0.83.3:
 - Local Docker image build and fresh Dev Container startup passed.
 - Firmware build passed; the SDK checkout remained unmodified.
 - Existing Twister + Renode + Robot scenario: 1/1 test passed.
-- Existing IMU native_sim suite: 2/2 configurations, 20/20 test cases passed.
+- Existing IMU native_sim suite passed. See the testing guide for current coverage.
 - GDB connected to Renode and stopped at a breakpoint in `main`.
 - ShellCheck, demo failure-exit propagation, and Doxygen generation passed.
 - Bind-mounted reports remained available after container recreation.

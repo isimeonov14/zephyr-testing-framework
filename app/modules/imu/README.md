@@ -17,12 +17,12 @@ find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 ```
 
 Enable `CONFIG_SENSOR=y`, `CONFIG_PORTABLE_IMU=y`, and the appropriate sensor
-driver in `prj.conf`. `CONFIG_PORTABLE_IMU_FORMAT` optionally adds decimal
-formatting and defaults to `y`. Configure wiring, range and hardware ODR in the
+driver in `prj.conf`. Fixed-point decimal formatting is always included with the
+module. Configure wiring, range and hardware ODR in the
 application's devicetree according to the selected driver's bindings.
 
 ```c
-#include <imu/imu.h>
+#include <imu.h>
 #include <zephyr/devicetree.h>
 
 static struct imu_context imu;
@@ -41,6 +41,10 @@ int initialize_imu(void)
 
 The alias above is an application choice. The module accepts a device pointer
 and has no devicetree requirement of its own.
+
+The module has one public header, `include/imu.h`, and one implementation file,
+`src/imu.c`. Both acquisition and `imu_format_micro()` are declared in that header.
+Module CMake adds `include/` to the header search path, so callers use `<imu.h>`.
 
 ## Contracts and boundaries
 
@@ -103,7 +107,8 @@ Return values and the unchanged-output-on-error contract remain the API for
 handling failures. The application chooses the logging backend (for example UART).
 
 With `CONFIG_LOG=n`, logging is compiled out and acquisition remains available.
-`format.c` remains standalone ISO C and does not depend on Zephyr logging.
+The formatting function does not emit logs or use floating-point arithmetic;
+it is built together with acquisition in `imu.c`.
 
 ## Tests
 
@@ -111,7 +116,9 @@ With `CONFIG_LOG=n`, logging is compiled out and acquisition remains available.
 registered through Zephyr's device model. Tests cover initialization, error
 propagation, unchanged output on failure, signed units, every axis's range limits,
 independent instances, concurrent readers, formatting boundaries and capacity.
-The second Twister scenario verifies acquisition with formatting disabled.
+One Twister scenario runs all 11 acquisition and formatting test cases.
+The [test suite README](tests/acquisition/README.md) explains the fake drivers,
+each individual test case, expected results, and coverage limitations.
 
 From an initialized west workspace, inside its matching SDK toolchain environment:
 

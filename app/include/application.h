@@ -1,5 +1,5 @@
 /** @file
- * @brief Application lifecycle entry point.
+ * @brief Public entry point for the IMU example application.
  */
 #ifndef IMU_APP_APPLICATION_H_
 #define IMU_APP_APPLICATION_H_

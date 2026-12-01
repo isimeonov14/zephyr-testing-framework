@@ -6,6 +6,7 @@ build/
 docs/_build/
 build*/
 env/
+.claude/*
 
 # Build / test outputs
 test_results/
@@ -20,3 +21,7 @@ external/
 compile_commands.json
 build_info.yml
 *.code-workspace
+*Claude*
+
+# clangd background index (created next to the root compile_commands.json)
+.cache/

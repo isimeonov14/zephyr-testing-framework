@@ -1,6 +1,8 @@
 PROJECT_NAME           = "IMU application and module"
 OUTPUT_DIRECTORY       = _build
-INPUT                  = ../app/modules/imu/include ../app/src ../app/modules/imu/README.md \
+INPUT                  = ../app/modules/imu/include ../app/include ../app/modules/imu/README.md \
+                         ../app/modules/imu/tests/acquisition/README.md \
+                         ../app/tests/unity_cmock/README.md \
                          building.md testing.md documentation.md container.md
 USE_MDFILE_AS_MAINPAGE  = ../app/modules/imu/README.md
 RECURSIVE              = YES

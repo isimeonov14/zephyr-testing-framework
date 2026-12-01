@@ -29,6 +29,15 @@
       "problemMatcher": []
     },
     {
+      "label": "Container: test Unity and CMock (native_sim)",
+      "type": "process",
+      "command": "west",
+      "args": ["twister", "-T", "${workspaceFolder}/app/tests/unity_cmock", "-p", "native_sim", "-O", "${workspaceFolder}/build/container/tests/uc", "--short-build-path", "--inline-logs"],
+      "options": {"cwd": "/workspace"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
       "label": "Container: generate documentation",
       "type": "process",
       "command": "doxygen",

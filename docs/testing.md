@@ -1,10 +1,11 @@
 # Testing
 
-The module tests and application system test have separate entry points.
+Module integration tests, application unit tests, and the system test have separate entry points.
 
 | Test scope | Definition | Platform | Harness |
 | --- | --- | --- | --- |
 | IMU module contracts | `app/modules/imu/tests/acquisition/testcase.yaml` | `native_sim` on Linux | `ztest` |
+| Unity formatting and CMock application behavior | `app/tests/unity_cmock/*/testcase.yaml` | `native_sim` on Linux | `console` (Unity summary) |
 | LSM6DSO application over emulated I2C | `app/testcase.yaml` | `nrf52840dk/nrf52840/renode` | `robot` |
 
 ## Module tests on Linux / Docker
@@ -42,8 +43,8 @@ west twister \
 ```
 
 `-T` selects the test source directory, `-p` selects the execution platform, and
-`-O` selects the output directory. The two scenarios exercise acquisition with
-formatting enabled and disabled. Their CMakeLists.txt registers the module using
+`-O` selects the output directory. The single scenario runs all 11 acquisition
+and formatting test cases. Its CMakeLists.txt registers the module using
 a relative path, so the module and its tests remain portable as a directory.
 
 These tests build Zephyr and fake sensor devices. The fake drivers supply values
@@ -60,6 +61,26 @@ Read `build/tests/imu/twister.json`, `twister.xml`, and the per-scenario build a
 handler logs for results. When reusing an output path, Twister may preserve the
 previous run under a numbered sibling directory. These are generated reports,
 not additional source tests.
+
+## Unity and CMock application tests
+
+The [Unity/CMock walkthrough](../app/tests/unity_cmock/README.md) documents every
+case, from simple formatter assertions to direct Zephyr I2C mocks, injected output
+buffers, callbacks, and retry/shutdown policy. Production application code and
+the hardware overlay are reused without adding mock adapters to production.
+
+In the container, from the repository root:
+
+```sh
+west twister -T app/tests/unity_cmock -p native_sim \
+  -O build/container/tests/uc --short-build-path --inline-logs
+```
+
+Or use **Container: test Unity and CMock (native_sim)**. The pinned NCS SDK supplies
+Unity and CMock through `CONFIG_UNITY=y`. The two scenarios use the console
+harness; individual Unity function results appear in `handler.log`, while
+Twister's JSON/JUnit reports summarize the scenarios. These tests do not run
+Renode or perform real I2C transactions.
 
 ## Application system test
 

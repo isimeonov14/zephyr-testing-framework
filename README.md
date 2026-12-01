@@ -17,9 +17,8 @@ from isolated C unit tests to module integration and complete application tests.
 Each approach has a runnable example, clear configuration, documented
 commands, and an explanation of what it verifies and where its limits are.
 
-The repository is under active development. Ztest and Renode examples are present;
-Unity and CMock integration are planned. The aim is a complete testing reference,
-not a claim that every approach is already implemented.
+The repository is under active development. Ztest, Renode, Unity, and CMock
+examples are present. Automated CI and prebuilt image publishing remain future work.
 
 ## What this repository explores?
 
@@ -29,17 +28,17 @@ These tools serve different roles and can be combined:
 | --- | --- | --- | --- |
 | Ztest + `native_sim` | Zephyr test framework running in a host-native Zephyr environment | Test module contracts, kernel interactions, and error handling using controlled dependencies | IMU acquisition suite runnable in the Dev Container |
 | Renode + Robot Framework | Hardware emulation with scripted system checks | Run target firmware against emulated peripherals and verify application behavior | LSM6DSO application system test present |
-| Unity | C unit-test framework | Test focused C functions and logic with minimal dependencies | Planned |
-| CMock | Generator of C mocks and stubs from header interfaces | Control dependency responses and verify interactions in isolated tests, alongside Unity | Planned |
+| Unity | C unit-test framework | Test focused C functions and logic with minimal dependencies | Real formatter assertions on `native_sim` |
+| CMock | Generator of C mocks and stubs from header interfaces | Control dependency responses and verify interactions in isolated tests, alongside Unity | Direct Zephyr I2C mocks and application behavior tests |
 
 Twister currently provides test discovery, build orchestration, execution, and
-reports for the Ztest and Robot scenarios. Ztest and Unity define tests and
+reports for the Ztest, Unity/CMock, and Robot scenarios. Ztest and Unity define tests and
 assertions; CMock supplies test doubles; `native_sim` and Renode provide execution
 environments. They address different parts of the testing workflow.
 
-The existing IMU tests use hand-written fake sensor devices. They do not yet use
-CMock. The supplied Dev Container supports both existing test entry points; see
-[Testing](docs/testing.md) for their scope and commands.
+The IMU module's Ztest suite uses hand-written fake sensor devices. Separate
+application unit tests use CMock-generated mocks. The Dev Container supports all
+these entry points; see [Testing](docs/testing.md) for their scope and commands.
 
 ## Example: a modular IMU application
 
@@ -53,7 +52,7 @@ This gives the testing approaches concrete behavior to exercise:
   unchanged output after failed reads, independent instances, and concurrency.
 - **System tests:** application startup, sensor identity, driver and devicetree
   integration, and sample output through an emulated I2C sensor.
-- **Future isolated unit tests:** formatting and application decisions with
+- **Isolated unit tests:** formatting and application decisions with
   controlled dependencies, using Unity and CMock.
 
 The IMU is the first example used to develop the testing workflow. The repository's
@@ -65,16 +64,20 @@ patterns.
 ```text
 zephyr-testing-framework/
 |-- app/
-|   |-- src/                    # Application startup, board access, polling, telemetry
+|   |-- include/application.h   # Application entry point
+|   |-- src/
+|   |   |-- main.c              # Calls app_run()
+|   |   `-- application.c       # Board access, polling, and console output
 |   |-- modules/imu/
-|   |   |-- include/imu/        # Public API and Doxygen comments
-|   |   |-- src/                # Acquisition and formatting
+|   |   |-- include/imu.h       # Public acquisition and formatting API
+|   |   |-- src/imu.c           # Acquisition and formatting implementation
 |   |   |-- tests/acquisition/  # Standalone Ztest application
 |   |   |-- zephyr/module.yml   # Zephyr module registration
 |   |   |-- CMakeLists.txt
 |   |   `-- Kconfig
 |   |-- tests/system/renode/
 |   |   `-- imu.robot          # Application system-test scenario
+|   |-- tests/unity_cmock/     # Unity basics, direct I2C mocks, application policy
 |   |-- app.overlay            # Sensor hardware configuration
 |   |-- CMakeLists.txt
 |   |-- Kconfig
@@ -113,7 +116,7 @@ The image currently targets x86-64 Windows and Linux hosts.
 ### Or if working in VS Code, there are prepared shortcuts for the demo: 
 
 Use **Terminal: Run Task** for firmware builds, the Renode demo, native_sim module
-tests, or Doxygen generation. **Ctrl+Shift+B** builds the firmware.
+tests, Unity/CMock tests, or Doxygen generation. **Ctrl+Shift+B** builds the firmware.
 See [Container development](docs/container.md) for setup, debugging, image
 management, and a Docker-only alternative. No host west workspace is required.
 
@@ -149,6 +152,7 @@ behavior, real sensor timing, or power consumption.
 | --- | --- |
 | Container firmware and compilation database | `build/container/app/` |
 | Container module test builds and reports | `build/container/tests/imu/` |
+| Container Unity/CMock builds and reports | `build/container/tests/uc/` |
 | Container system-test builds and reports | `build/container/tests/system/` |
 | Existing host builds and test reports | `build/app/`, `build/tests/` |
 | Generated Doxygen HTML | `docs/_build/html/` |
