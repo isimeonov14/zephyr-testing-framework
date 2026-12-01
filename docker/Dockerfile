@@ -1,5 +1,8 @@
 # syntax=docker/dockerfile:1
-# The pinned Zephyr checkout needs Python >= 3.12 and Zephyr SDK >= 1.0.0.
+# The pinned upstream Zephyr v4.5.0 needs Python >= 3.12, CMake >= 3.28 and
+# Zephyr SDK >= 1.0.0. Ubuntu 24.04 ships Python 3.12, CMake 3.28 and Ruby 3.2
+# (CMock needs Ruby >= 3.0). gcc-multilib builds the 32-bit native_sim and
+# nrf52_bsim executables and the BabbleSim libraries.
 FROM ubuntu:24.04
 
 ARG DEBIAN_FRONTEND=noninteractive
@@ -7,8 +10,17 @@ ARG TARGETARCH
 ENV TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
+# Optional apt mirror for both the archive and security pockets, for example
+# --build-arg UBUNTU_MIRROR=http://de.archive.ubuntu.com/ubuntu/ when the
+# default Canonical hosts are unreachable. Empty keeps the image defaults.
+ARG UBUNTU_MIRROR=
 # This first image targets x86-64 Linux (including Docker Desktop on Windows).
 RUN test "${TARGETARCH:-amd64}" = amd64 && \
+    if [ -n "${UBUNTU_MIRROR}" ]; then \
+      sed -i -e "s#http://archive.ubuntu.com/ubuntu/#${UBUNTU_MIRROR}#" \
+             -e "s#http://security.ubuntu.com/ubuntu/#${UBUNTU_MIRROR}#" \
+        /etc/apt/sources.list.d/ubuntu.sources; \
+    fi && \
     apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates curl wget git cmake ninja-build gperf ccache dfu-util \
       device-tree-compiler xz-utils file make build-essential gcc-multilib g++-multilib \
@@ -67,6 +79,10 @@ RUN if id ubuntu &>/dev/null; then userdel -r ubuntu; fi && \
     git config --system --add safe.directory /workspace/zephyr-testing-framework
 
 ENV ZEPHYR_BASE=/workspace/zephyr
+# BabbleSim is built from the west checkout below. Twister's bsim harness copies
+# executables into ${BSIM_OUT_PATH}/bin; simulations write ${BSIM_OUT_PATH}/results.
+ENV BSIM_OUT_PATH=/workspace/tools/bsim
+ENV BSIM_COMPONENTS_PATH=/workspace/tools/bsim/components
 WORKDIR /workspace
 USER developer
 
@@ -74,8 +90,12 @@ USER developer
 # invalidate SDK downloads. The host checkout replaces this placeholder at run time.
 COPY --chown=developer:developer west.yml /workspace/zephyr-testing-framework/west.yml
 RUN west init -l zephyr-testing-framework && \
-    west update --narrow -o=--depth=1 && \
-    west zephyr-export
+    west update --narrow -o=--depth=1
+# Build the BabbleSim physical layer, channel/modem models and libraries.
+# bin/ and results/ stay writable when Dev Containers remaps the user ID.
+RUN make -C "${BSIM_OUT_PATH}" everything -j"$(nproc)" && \
+    test -x "${BSIM_OUT_PATH}/bin/bs_2G4_phy_v1" && \
+    chmod -R a+rwX "${BSIM_OUT_PATH}/bin" "${BSIM_OUT_PATH}/results"
 RUN west manifest --freeze --active-only > /opt/ztf/west-frozen.yml && \
     west list -f '{abspath}' > /opt/ztf/project-paths.txt && \
     cp zephyr-testing-framework/west.yml /opt/ztf/west.yml
@@ -89,12 +109,11 @@ RUN while IFS= read -r project; do \
 RUN pip install --no-cache-dir -c /opt/container-requirements.txt \
       -r zephyr/scripts/requirements-base.txt \
       -r zephyr/scripts/requirements-build-test.txt \
-      -r zephyr/scripts/requirements-run-test.txt \
-      -r nrf/scripts/requirements.txt && \
+      -r zephyr/scripts/requirements-run-test.txt && \
     pip check && pip freeze > /opt/ztf/python-packages.txt
 
-# Renode's RESD tools pin construct==2.10.68, while NCS requires >=2.10.70.
-# Different environments for Renode and NCS to avoid conflicts. 
+# Renode's test tools pin their own versions (Robot Framework, construct for
+# RESD). A separate environment keeps them from constraining west/Twister.
 RUN python3 -m venv /opt/renode-venv && \
     /opt/renode-venv/bin/pip install --no-cache-dir -c /opt/container-requirements.txt \
       --upgrade pip setuptools wheel && \
@@ -105,8 +124,12 @@ RUN python3 -m venv /opt/renode-venv && \
     test -x /usr/bin/renode-test
 COPY --chmod=755 docker/renode-test.sh /usr/local/bin/renode-test
 RUN renode --version && renode-test --help >/dev/null && \
-    arm-zephyr-eabi-gcc --version && west --version
+    arm-zephyr-eabi-gcc --version && west --version && ruby --version && \
+    test -x "${BSIM_OUT_PATH}/bin/bs_2G4_phy_v1"
 
 USER developer
 WORKDIR /workspace/zephyr-testing-framework
+# Register the Zephyr CMake package after Zephyr's Python requirements exist
+# (west zephyr-export imports them since v4.5).
+RUN west zephyr-export
 CMD ["sleep", "infinity"]

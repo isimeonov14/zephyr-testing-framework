@@ -1,4 +1,9 @@
-
+# Upstream Zephyr workspace for this repository.
+#
+# Only the modules needed by the three targets (nrf52840dk/nrf52840,
+# nrf52840dk/nrf52840/renode, nrf52_bsim/native) and native_sim tests are
+# imported from Zephyr's manifest. Imported projects are pinned by full SHA in
+# zephyr/west.yml at the tag below. See docs/building.md for the rationale.
 manifest:
   version: "0.13"
 
@@ -6,18 +11,45 @@ manifest:
     path: zephyr-testing-framework
 
   remotes:
-    - name: ncs
-      url-base: https://github.com/nrfconnect
+    - name: zephyrproject-rtos
+      url-base: https://github.com/zephyrproject-rtos
+    - name: throwtheswitch
+      url-base: https://github.com/ThrowTheSwitch
 
-  # Enable wireless simulation and testing modules
-  group-filter:
-    - +babblesim
-    - +testing
+  # zephyr/west.yml disables the babblesim group by default.
+  group-filter: [+babblesim]
 
   projects:
-    - name: nrf
-      remote: ncs
-      repo-path: sdk-nrf
-      path: nrf
-      revision: aa73761e2d9f77f727009384baa7ecde615c9ee6
-      import: true
+    - name: zephyr
+      remote: zephyrproject-rtos
+      # v4.5.0 = 41d10b59730406bbab4ca9f1fbbe9e96aafb4966
+      revision: v4.5.0
+      import:
+        name-allowlist:
+          - cmsis_6                       # Cortex-M core headers
+          - hal_nordic                    # nrfx: nRF52840 drivers and nrf_hw_models
+          - hal_st                        # STMicro sensor library used by the LSM6DSO driver
+          - nrf_hw_models                 # nrf52_bsim peripheral models
+          - bsim                          # BabbleSim top-level Makefile (tools/bsim)
+          - babblesim_base
+          - babblesim_ext_2G4_libPhyComv1
+          - babblesim_ext_2G4_phy_v1
+          - babblesim_ext_2G4_channel_NtNcable
+          - babblesim_ext_2G4_channel_multiatt
+          - babblesim_ext_2G4_modem_magic
+          - babblesim_ext_2G4_modem_BLE_simple
+          - babblesim_ext_libCryptov1     # radio encryption model used by nrf_hw_models
+
+    # Unit-test frameworks, integrated by modules/unity_cmock in this repository.
+    - name: unity
+      remote: throwtheswitch
+      repo-path: Unity
+      revision: v2.7.0
+      path: modules/test/unity
+    - name: cmock
+      remote: throwtheswitch
+      repo-path: CMock
+      revision: v2.7.0
+      path: modules/test/cmock
+      # Use the Unity project above instead of CMock's vendored submodules.
+      submodules: false

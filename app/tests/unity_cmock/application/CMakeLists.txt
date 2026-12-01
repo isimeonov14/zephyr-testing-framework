@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.20.0)
+cmake_minimum_required(VERSION 3.28.0)
 set(KCONFIG_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../../Kconfig")
 list(APPEND DTS_ROOT "${CMAKE_CURRENT_SOURCE_DIR}")
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})

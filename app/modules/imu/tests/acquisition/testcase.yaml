@@ -1,5 +1,9 @@
 tests:
   portable_imu.acquisition:
+    # Host-only module suite: keep board-specific runs (-p <board>) scoped to
+    # their own scenarios.
+    platform_allow:
+      - native_sim
     tags:
       - imu
       - sensor
