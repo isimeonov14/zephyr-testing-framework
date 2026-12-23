@@ -7,6 +7,26 @@ tests:
       - nrf52840dk/nrf52840
     tags:
       - build
+  system.streaming:
+    platform_allow:
+      - nrf52840dk/nrf52840/renode
+    integration_platforms:
+      - nrf52840dk/nrf52840/renode
+    tags:
+      - system
+      - renode
+    # The second board in the test
+    required_applications:
+      - application: system.sensor_node
+        path: ../sensor_node
+    harness: robot
+    harness_config:
+      robot_testsuite:
+        - ../../tests/system/streaming.robot
+      robot_option:
+        - --verbose
+        - --keep-renode-output
+        - --show-log
   # The image for the test in tests/radio/streaming
   radio.receiver:
     build_only: true

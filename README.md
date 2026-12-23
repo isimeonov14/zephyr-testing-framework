@@ -21,7 +21,7 @@ runner, builds and runs all tests:
 | --- | --- | --- |
 | [Unit](tests/unit) | Does one piece of code work on its own? | Unity, CMock |
 | [Integration](tests/integration) | Does a module work with the real Zephyr kernel? | Ztest |
-| [System](tests/system) | Does the complete firmware work on an emulated board? | Renode, Robot Framework |
+| [System](tests/system) | Does the complete firmware work on emulated boards, from the sensor to the receiver? | Renode, Robot Framework |
 | [Radio](tests/radio) | Do two devices communicate, also after a lost connection? | BabbleSim |
 
 Planned: running all tests in GitHub Actions.

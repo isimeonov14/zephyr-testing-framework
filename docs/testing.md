@@ -19,9 +19,10 @@ Use the lowest level that can answer your question. Lower levels are faster and 
 | A function without dependencies | Unit, Unity | `tests/unit/imu` |
 | Decisions and error handling, with dependencies replaced | Unit, Unity and CMock | `tests/unit/sensor_node` |
 | A module with real threads, mutexes or devices | Integration, Ztest | `tests/integration/imu` |
-| The complete firmware with its real drivers | System, Renode | `tests/system` |
+| The complete firmware with its real drivers | System, Renode | `tests/system/sensor_node.robot` |
+| The complete system, from the sensor to the receiver | System, Renode | `tests/system/streaming.robot` |
 | A module that talks to another device | Radio, BabbleSim | `tests/radio/ble_stream` |
-| Two complete applications together | Radio, BabbleSim | `tests/radio/streaming` |
+| Two applications when the radio link fails | Radio, BabbleSim | `tests/radio/streaming` |
 
 Each unit and integration test is a small Zephyr application:
 
@@ -89,10 +90,17 @@ check unit conversion, error handling and concurrent access.
 
 ## System tests with Renode
 
-Renode emulates the nRF52840 and the sensor, and runs the same firmware you would flash. The
-Robot Framework test in `sensor_node.robot` waits for lines on the emulated UART.
+Renode emulates the nRF52840 and the sensor, and runs firmware compiled for the real chip. The Robot
+Framework tests wait for lines on the emulated UART:
 
-- `applications/sensor_node/testcase.yaml` connects the firmware to the Robot test.
+- `sensor_node.robot` starts one board and checks that it reads the sensor and advertises.
+- `streaming.robot` starts both boards and connects them over BLE. It sets the values that the
+  emulated sensor measures and checks that the receiver prints them.
+
+To add or change a test:
+
+- `testcase.yaml` in each application connects the firmware to its Robot test. For a second board, list
+  its scenario in `required_applications`.
 - `boards/nordic/nrf52840dk/support/` describes the emulated hardware.
 - `log.html` in the report folder shows each step of the test.
 
