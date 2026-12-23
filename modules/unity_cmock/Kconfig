@@ -1,0 +1,6 @@
+config UNITY_CMOCK
+	bool "Unity test framework and CMock mock generator"
+	depends on ARCH_POSIX
+	help
+	  Build Unity and CMock and provide main() for a native_sim unit test.
+	  Use unity_test() and cmock_mock() in the test's CMakeLists.txt.

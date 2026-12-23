@@ -1,0 +1,4 @@
+name: unity_cmock
+build:
+  cmake: .
+  kconfig: Kconfig

@@ -15,10 +15,5 @@ test -d "${ZEPHYR_BASE:?}/include"
 test -d "${ZEPHYR_SDK_INSTALL_DIR:?}"
 test -x "${BSIM_OUT_PATH:?}/bin/bs_2G4_phy_v1"
 test -d "${BSIM_COMPONENTS_PATH:?}"
-# Windows bind mounts often report executable files but reject chmod as non-root.
-# Linux checkouts without the executable bit can be fixed by their owning user.
-if [[ ! -x "$repo_dir/scripts/run-demo.sh" ]]; then
-    chmod +x "$repo_dir/scripts/run-demo.sh"
-fi
 printf 'Ready: source %s\nSDK workspace: %s\n' "$repo_dir" "$(west topdir)"
-printf 'Run ./scripts/run-demo.sh. No west update is needed.\n'
+printf 'Run the tests with: bash scripts/run-tests.sh\n'

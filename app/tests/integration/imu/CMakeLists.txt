@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28.0)
-list(APPEND EXTRA_ZEPHYR_MODULES "${CMAKE_CURRENT_SOURCE_DIR}/../..")
+list(APPEND EXTRA_ZEPHYR_MODULES "${CMAKE_CURRENT_SOURCE_DIR}/../../../modules/imu")
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
-project(portable_imu_tests)
+project(imu_integration_test)
 target_sources(app PRIVATE src/main.c)

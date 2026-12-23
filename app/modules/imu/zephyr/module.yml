@@ -2,5 +2,3 @@ name: portable_imu
 build:
   cmake: .
   kconfig: Kconfig
-tests:
-  - tests

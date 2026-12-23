@@ -5,44 +5,103 @@
       "label": "Container: build firmware",
       "type": "process",
       "command": "west",
-      "args": ["build", "--no-sysbuild", "-b", "nrf52840dk/nrf52840/renode", "-d", "${workspaceFolder}/build/container/app", "${workspaceFolder}/app"],
-      "options": {"cwd": "/workspace"},
-      "group": {"kind": "build", "isDefault": true},
-      "problemMatcher": ["$gcc"]
+      "args": [
+        "build",
+        "--no-sysbuild",
+        "-b",
+        "nrf52840dk/nrf52840/renode",
+        "-d",
+        "${workspaceFolder}/build/container/app",
+        "${workspaceFolder}/app"
+      ],
+      "options": {
+        "cwd": "/workspace"
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": [
+        "$gcc"
+      ]
     },
     {
-      "label": "Container: run Renode demo",
+      "label": "Container: run all tests",
       "type": "process",
       "command": "bash",
-      "args": ["${workspaceFolder}/scripts/run-demo.sh"],
-      "options": {"cwd": "${workspaceFolder}"},
-      "group": "test",
-      "problemMatcher": []
+      "args": [
+        "${workspaceFolder}/scripts/run-tests.sh",
+        "all"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": [
+        "$gcc"
+      ]
     },
     {
-      "label": "Container: test IMU (native_sim)",
+      "label": "Container: run unit tests (Unity, CMock)",
       "type": "process",
-      "command": "west",
-      "args": ["twister", "-T", "${workspaceFolder}/app/modules/imu/tests/acquisition", "-p", "native_sim", "-O", "${workspaceFolder}/build/container/tests/imu", "--inline-logs"],
-      "options": {"cwd": "/workspace"},
+      "command": "bash",
+      "args": [
+        "${workspaceFolder}/scripts/run-tests.sh",
+        "unit"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
       "group": "test",
-      "problemMatcher": []
+      "problemMatcher": [
+        "$gcc"
+      ]
     },
     {
-      "label": "Container: test Unity and CMock (native_sim)",
+      "label": "Container: run integration tests (Ztest)",
       "type": "process",
-      "command": "west",
-      "args": ["twister", "-T", "${workspaceFolder}/app/tests/unity_cmock", "-p", "native_sim", "-O", "${workspaceFolder}/build/container/tests/uc", "--short-build-path", "--inline-logs"],
-      "options": {"cwd": "/workspace"},
+      "command": "bash",
+      "args": [
+        "${workspaceFolder}/scripts/run-tests.sh",
+        "integration"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
       "group": "test",
-      "problemMatcher": []
+      "problemMatcher": [
+        "$gcc"
+      ]
+    },
+    {
+      "label": "Container: run system tests (Renode)",
+      "type": "process",
+      "command": "bash",
+      "args": [
+        "${workspaceFolder}/scripts/run-tests.sh",
+        "system"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "test",
+      "problemMatcher": [
+        "$gcc"
+      ]
     },
     {
       "label": "Container: generate documentation",
       "type": "process",
       "command": "doxygen",
-      "args": ["Doxyfile"],
-      "options": {"cwd": "${workspaceFolder}/docs"},
+      "args": [
+        "Doxyfile"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/docs"
+      },
       "problemMatcher": []
     }
   ]

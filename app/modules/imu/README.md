@@ -42,10 +42,6 @@ int initialize_imu(void)
 The alias above is an application choice. The module accepts a device pointer
 and has no devicetree requirement of its own.
 
-The module has one public header, `include/imu.h`, and one implementation file,
-`src/imu.c`. Both acquisition and `imu_format_micro()` are declared in that header.
-Module CMake adds `include/` to the header search path, so callers use `<imu.h>`.
-
 ## Contracts and boundaries
 
 - One zero-initialized context per physical sensor; multiple sensors are supported.
@@ -67,79 +63,14 @@ Module CMake adds `include/` to the header search path, so callers use `<imu.h>`
   timeout. Reads are thread-only. There is no FIFO, trigger, calibration, fusion,
   timestamp, or promise of simultaneous physical sampling.
 
-A mutex and explicit calls fit the current one-producer application. A dedicated
-worker, queue, or zbus channel can be added by an application that needs streaming
-or multiple consumers without coupling those policies to sensor acquisition.
-
 ## Logging
 
-The Zephyr adapter registers the logging source `portable_imu`. Enable logging
-in the consuming application's `prj.conf`:
-
-```ini
-CONFIG_LOG=y
-CONFIG_LOG_DEFAULT_LEVEL=3
-```
-
-By default, the module inherits `CONFIG_LOG_DEFAULT_LEVEL`: 0 disables logging,
-1 includes errors, 2 adds warnings, 3 adds information, and 4 adds debug messages.
-The current application already enables logging at level 3 (Info).
-
-To override the level for this module only, select one of the generated Kconfig
-choices, for example:
-
-```ini
-CONFIG_PORTABLE_IMU_LOG_LEVEL_DBG=y
-```
-
-Use `_ERR`, `_WRN`, `_INF`, or `_OFF` instead of `_DBG` for other levels; remove
-the override or select `CONFIG_PORTABLE_IMU_LOG_LEVEL_DEFAULT=y` to inherit the
-application default again. Select only one choice. The derived integer
-`CONFIG_PORTABLE_IMU_LOG_LEVEL` is used by the C code; configure the choices
-rather than assigning that integer directly. Global logging caps and runtime
-filters, if configured by the application, can further restrict output.
-
-Info logs report successful initialization. Error logs report device readiness
-and mutex failures. Debug logs identify failed fetches, channel reads, and
-out-of-range axes. Successful samples are not logged on every read; the application
-owns sample telemetry, retries, and reporting of recurring read failures.
-Return values and the unchanged-output-on-error contract remain the API for
-handling failures. The application chooses the logging backend (for example UART).
-
-With `CONFIG_LOG=n`, logging is compiled out and acquisition remains available.
-The formatting function does not emit logs or use floating-point arithmetic;
-it is built together with acquisition in `imu.c`.
+The module logs as `portable_imu` and follows `CONFIG_LOG_DEFAULT_LEVEL`. To change only this
+module, set for example `CONFIG_PORTABLE_IMU_LOG_LEVEL_DBG=y`. Errors are always returned to the
+caller, so the module also works with `CONFIG_LOG=n`.
 
 ## Tests
 
-`tests/acquisition` is a standalone ztest application with fake sensor devices
-registered through Zephyr's device model. Tests cover initialization, error
-propagation, unchanged output on failure, signed units, every axis's range limits,
-independent instances, concurrent readers, formatting boundaries and capacity.
-One Twister scenario runs all 11 acquisition and formatting test cases.
-The [test suite README](tests/acquisition/README.md) explains the fake drivers,
-each individual test case, expected results, and coverage limitations.
-
-From an initialized west workspace, inside its matching SDK toolchain environment:
-
-```sh
-west twister -T zephyr-testing-framework/app/modules/imu/tests/acquisition \
-  -p native_sim -O zephyr-testing-framework/build/tests/imu
-```
-
-Run these tests in a prepared Linux environment or Linux Docker container.
-The command assumes this repository is named `zephyr-testing-framework` in the
-west workspace. When copying the module elsewhere, adjust the test and output
-paths. The standalone test CMakeLists.txt locates the module relative to itself.
-See the repository's [testing guide](../../../docs/testing.md) for prerequisites
-and the distinction between module tests and the application system test.
-
-## Doxygen
-
-API comments live in the public headers beside the declarations. The repository's
-`docs/Doxyfile` generates documentation for the module and application interfaces
-into `docs/_build/html`. See [documentation generation](../../../docs/documentation.md).
-Documentation warnings fail generation. The headers document parameters, units,
-ownership, errors and threading restrictions. If you extract the module into its
-own repository, point that repository's Doxyfile at this module's `include` folder
-and `README.md`; the C library does not depend on the documentation build.
+The unit test in `app/tests/unit/imu_format` and the integration test in
+`app/tests/integration/imu` cover this module. Copy them along with it and adjust the module
+path in their `CMakeLists.txt`. See [Writing tests](../../../docs/testing.md).

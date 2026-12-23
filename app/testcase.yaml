@@ -1,19 +1,17 @@
 tests:
-  renode.i2c.sensor:
+  app.system.renode:
     platform_allow:
       - nrf52840dk/nrf52840/renode
     integration_platforms:
       - nrf52840dk/nrf52840/renode
+    tags:
+      - system
+      - renode
     harness: robot
     harness_config:
       robot_testsuite:
         - tests/system/renode/imu.robot
-      robot_option: 
+      robot_option:
         - --verbose
         - --keep-renode-output
         - --show-log
-    tags:
-      - renode
-      - i2c
-      - sensor
-        

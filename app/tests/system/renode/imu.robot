@@ -1,19 +1,14 @@
 *** Settings ***
-Resource    ${KEYWORDS}
+Documentation     Boot the real firmware on an emulated nRF52840 with an LSM6DSO on I2C.
+Resource          ${KEYWORDS}
 Suite Setup       Setup
 Suite Teardown    Teardown
 Test Setup        Reset Emulation
 Test Teardown     Test Teardown
 Test Timeout      90 seconds
 
-*** Variables ***
-${PLATFORM_SCRIPT}    ${CURDIR}/../renode_hardware_files/nrf52840_lsm6dso.resc
-
 *** Test Cases ***
-LSM6DSO Sensor API Over Renode I2C
-    # Execute Command    include @${PLATFORM_SCRIPT}
-    # Execute Command    sysbus LoadELF ${ELF}
-    # Create Terminal Tester    sysbus.uart0
+Application Reads Samples From Emulated Sensor
     Prepare Machine
     Start Emulation
     Wait For Line On Uart    IMU_SYS_TEST_START

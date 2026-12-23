@@ -2,8 +2,7 @@
  * @brief Contract tests using real Zephyr device dispatch and synchronization.
  *
  * The IMU module and Zephyr mutexes are real; three registered fake sensor
- * devices replace physical hardware. See ../README.md for a walkthrough of
- * each test, the Twister configuration, and execution instructions.
+ * devices replace physical hardware.
  */
 #include <errno.h>
 #include <limits.h>

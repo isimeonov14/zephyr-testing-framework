@@ -1,0 +1,14 @@
+# Shared by CMock (mock generation) and Unity (test runner generation).
+:cmock:
+  :mock_prefix: mock_
+  :plugins:
+    - :expect
+    - :expect_any_args
+    - :ignore
+    - :ignore_arg
+    - :return_thru_ptr
+    - :array
+    - :callback
+:unity:
+  :mock_prefix: mock_
+  :main_name: unity_main
