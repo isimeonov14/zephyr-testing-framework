@@ -22,8 +22,9 @@ runner, builds and runs all tests:
 | [Unit](tests/unit) | Does one piece of code work on its own? | Unity, CMock |
 | [Integration](tests/integration) | Does a module work with the real Zephyr kernel? | Ztest |
 | [System](tests/system) | Does the complete firmware work on an emulated board? | Renode, Robot Framework |
+| [Radio](tests/radio) | Do two devices communicate, also after a lost connection? | BabbleSim |
 
-Planned: a BabbleSim test in which both applications communicate, and running all tests in GitHub Actions.
+Planned: running all tests in GitHub Actions.
 
 ## Set it up
 
@@ -46,7 +47,7 @@ Run the tests inside the container:
 
 ```sh
 bash scripts/run-tests.sh                # all tests
-bash scripts/run-tests.sh unit           # or: integration, system, build
+bash scripts/run-tests.sh unit           # or: integration, system, radio, build
 ```
 
 Reports are written to `build/twister/`.
@@ -63,7 +64,7 @@ To build your own application on top of it:
 ```text
 applications/           One folder per application
 modules/                Reusable modules, shared by applications and tests
-tests/                  Unit, integration and system tests
+tests/                  Unit, integration, system and radio tests
 boards/                 nRF52840 DK variant for Renode
 docker/                 Container image with all tools
 docs/                   Guides and Doxygen configuration

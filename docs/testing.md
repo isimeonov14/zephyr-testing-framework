@@ -2,12 +2,13 @@
 
 ```sh
 bash scripts/run-tests.sh                 # all tests
-bash scripts/run-tests.sh unit            # one level: unit, integration, system or build
+bash scripts/run-tests.sh unit            # one level: unit, integration, system, radio or build
 bash scripts/run-tests.sh unit -v         # extra options go to Twister
 ```
 
 Reports are in `build/twister/<level>/`: `twister_report.xml` (JUnit), `twister.json`, and a
-`build.log` and `handler.log` (console output) for each test.
+`build.log` and `handler.log` (console output) for each test. Radio tests write
+`twister_harness.log` instead of `handler.log`.
 
 ## Which level?
 
@@ -19,6 +20,8 @@ Use the lowest level that can answer your question. Lower levels are faster and 
 | Decisions and error handling, with dependencies replaced | Unit, Unity and CMock | `tests/unit/sensor_node` |
 | A module with real threads, mutexes or devices | Integration, Ztest | `tests/integration/imu` |
 | The complete firmware with its real drivers | System, Renode | `tests/system` |
+| A module that talks to another device | Radio, BabbleSim | `tests/radio/ble_stream` |
+| Two complete applications together | Radio, BabbleSim | `tests/radio/streaming` |
 
 Each unit and integration test is a small Zephyr application:
 
@@ -93,7 +96,30 @@ Robot Framework test in `sensor_node.robot` waits for lines on the emulated UART
 - `boards/nordic/nrf52840dk/support/` describes the emulated hardware.
 - `log.html` in the report folder shows each step of the test.
 
+## Radio tests with BabbleSim
+
+BabbleSim simulates the radio. Each device is a normal Linux program that contains the firmware, and
+simulated time runs faster than real time. A radio test has three parts:
+
+1. **One image per device.** A `build_only` scenario in a `testcase.yaml` builds it, and
+   `bsim_exe_name` names the program.
+2. **A scenario that runs them together.** It has `build: false` and lists the images in
+   `required_applications`.
+3. **Shell scripts in `tests_scripts/`.** Each script starts the devices and the radio, and is one
+   test case. It passes if it exits with 0.
+
+There are two ways to check the result:
+
+| Example | Images | Who checks |
+| --- | --- | --- |
+| `tests/radio/ble_stream` | Small test programs that use only the module | The devices, with `TEST_ASSERT` and `TEST_PASS` |
+| `tests/radio/streaming` | The real applications, unchanged | The script, by comparing console output |
+
+`reconnects_after_lost_connection.sh` shows how to cut the radio link during a test.
+
+New scripts must be executable: `git add --chmod=+x <script>`. Files whose names start with `_` are
+helpers, not tests.
+
 ## Build checks
 
-`run-tests.sh build` compiles both applications for the nRF52840 DK and for the BabbleSim board,
-without running them.
+`run-tests.sh build` compiles both applications for the nRF52840 DK without running them.

@@ -1,0 +1,17 @@
+tests:
+  radio.streaming:
+    build: false
+    platform_allow:
+      - nrf52_bsim/native
+    tags:
+      - radio
+    harness: bsim
+    harness_config:
+      tests_scripts:
+        - tests_scripts
+    # The real applications, without changes
+    required_applications:
+      - application: radio.sensor_node
+        path: ../../../applications/sensor_node
+      - application: radio.receiver
+        path: ../../../applications/receiver

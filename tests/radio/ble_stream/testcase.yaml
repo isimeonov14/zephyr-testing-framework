@@ -1,0 +1,30 @@
+common:
+  platform_allow:
+    - nrf52_bsim/native
+  tags:
+    - radio
+  harness: bsim
+
+tests:
+  # One image per device ...
+  radio.ble_stream.sender:
+    build_only: true
+    extra_configs:
+      - CONFIG_BLE_STREAM_SENDER=y
+    harness_config:
+      bsim_exe_name: ble_stream_sender
+  radio.ble_stream.receiver:
+    build_only: true
+    extra_configs:
+      - CONFIG_BLE_STREAM_RECEIVER=y
+    harness_config:
+      bsim_exe_name: ble_stream_receiver
+  # ... and a test that runs both in one simulation.
+  radio.ble_stream:
+    build: false
+    required_applications:
+      - application: radio.ble_stream.sender
+      - application: radio.ble_stream.receiver
+    harness_config:
+      tests_scripts:
+        - tests_scripts

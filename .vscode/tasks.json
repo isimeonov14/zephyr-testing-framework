@@ -93,6 +93,22 @@
       ]
     },
     {
+      "label": "Container: run radio tests (BabbleSim)",
+      "type": "process",
+      "command": "bash",
+      "args": [
+        "${workspaceFolder}/scripts/run-tests.sh",
+        "radio"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "test",
+      "problemMatcher": [
+        "$gcc"
+      ]
+    },
+    {
       "label": "Container: generate documentation",
       "type": "process",
       "command": "doxygen",

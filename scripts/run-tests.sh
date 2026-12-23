@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Run the tests with Twister inside the project container.
-# Usage: scripts/run-tests.sh [all|unit|integration|system|build] [Twister options]
+# Usage: scripts/run-tests.sh [all|unit|integration|system|radio|build] [Twister options]
 set -euo pipefail
 repo_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 
 level="${1:-all}"
 case "$level" in
     all) tags=() ;;
-    unit | integration | system | build) tags=(--tag "$level") ;;
+    unit | integration | system | radio | build) tags=(--tag "$level") ;;
     *)
-        echo "Usage: $0 [all|unit|integration|system|build] [Twister options]" >&2
+        echo "Usage: $0 [all|unit|integration|system|radio|build] [Twister options]" >&2
         exit 2
         ;;
 esac
