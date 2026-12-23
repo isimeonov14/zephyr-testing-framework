@@ -29,7 +29,7 @@ In VS Code, start **Container: attach to Renode GDB (3333)** and set your breakp
 | Component | Version is set in |
 | --- | --- |
 | Zephyr v4.5.0, BabbleSim, Unity and CMock | `west.yml` |
-| Zephyr SDK 1.0.1, Renode 1.17.0 | `docker/Dockerfile` |
+| Ubuntu 24.04, Zephyr SDK 1.0.1, Renode 1.17.0 | `docker/Dockerfile` |
 | west, Robot Framework | `docker/requirements.txt` |
 
 The project uses upstream Zephyr because Twister in v4.5 can run BabbleSim simulations. `west.yml`

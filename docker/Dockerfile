@@ -3,7 +3,8 @@
 # Zephyr SDK >= 1.0.0. Ubuntu 24.04 ships Python 3.12, CMake 3.28 and Ruby 3.2
 # (CMock needs Ruby >= 3.0). gcc-multilib builds the 32-bit native_sim and
 # nrf52_bsim executables and the BabbleSim libraries.
-FROM ubuntu:24.04
+# The digest keeps Ubuntu updates of the 24.04 tag from forcing a full rebuild.
+FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
 
 ARG DEBIAN_FRONTEND=noninteractive
 ARG TARGETARCH
