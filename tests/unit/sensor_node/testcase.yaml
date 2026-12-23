@@ -1,0 +1,16 @@
+tests:
+  unit.sensor_node:
+    platform_allow:
+      - native_sim
+    integration_platforms:
+      - native_sim
+    tags:
+      - unit
+      - unity
+      - cmock
+    timeout: 30
+    harness: console
+    harness_config:
+      type: one_line
+      regex:
+        - '[1-9][0-9]* Tests 0 Failures 0 Ignored'

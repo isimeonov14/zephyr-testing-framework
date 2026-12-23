@@ -1,5 +1,0 @@
-if(CONFIG_PORTABLE_IMU)
-  zephyr_library()
-  zephyr_include_directories(include)
-  zephyr_library_sources(src/imu.c)
-endif()

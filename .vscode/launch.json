@@ -5,7 +5,7 @@
       "name": "Container: attach to Renode GDB (3333)",
       "type": "cppdbg",
       "request": "launch",
-      "program": "${workspaceFolder}/build/container/app/zephyr/zephyr.elf",
+      "program": "${workspaceFolder}/build/container/sensor_node/zephyr/zephyr.elf",
       "cwd": "${workspaceFolder}",
       "MIMode": "gdb",
       "miDebuggerPath": "/opt/zephyr-sdk-1.0.1/gnu/arm-zephyr-eabi/bin/arm-zephyr-eabi-gdb",

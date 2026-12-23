@@ -1,0 +1,38 @@
+menuconfig BLE_STREAM
+	bool "Packet stream over Bluetooth LE"
+	select BT
+	help
+	  Stream small packets from one device to another. The module does not
+	  know what the packets contain. The link is not encrypted.
+
+if BLE_STREAM
+
+choice BLE_STREAM_ROLE
+	prompt "Role of this device"
+
+config BLE_STREAM_SENDER
+	bool "Sender: advertise and send packets"
+	select BT_PERIPHERAL
+
+config BLE_STREAM_RECEIVER
+	bool "Receiver: find a sender and receive packets"
+	select BT_CENTRAL
+	select BT_GATT_CLIENT
+	select BT_GATT_AUTO_DISCOVER_CCC
+	select BT_GATT_AUTO_UPDATE_MTU
+
+endchoice
+
+# Bluetooth's default packet carries only 20 bytes. These defaults allow
+# BLE_STREAM_MAX_LEN bytes; both devices must support the larger size.
+config BT_L2CAP_TX_MTU
+	default 65
+
+config BT_BUF_ACL_RX_SIZE
+	default 69
+
+module = BLE_STREAM
+module-str = BLE stream
+source "subsys/logging/Kconfig.template.log_config"
+
+endif

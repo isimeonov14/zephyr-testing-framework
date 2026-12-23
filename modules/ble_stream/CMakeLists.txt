@@ -1,0 +1,6 @@
+if(CONFIG_BLE_STREAM)
+  zephyr_library()
+  zephyr_include_directories(include)
+  zephyr_library_sources_ifdef(CONFIG_BLE_STREAM_SENDER src/sender.c)
+  zephyr_library_sources_ifdef(CONFIG_BLE_STREAM_RECEIVER src/receiver.c)
+endif()

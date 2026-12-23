@@ -1,0 +1,11 @@
+tests:
+  integration.imu:
+    platform_allow:
+      - native_sim
+    integration_platforms:
+      - native_sim
+    tags:
+      - integration
+      - ztest
+    timeout: 60
+    harness: ztest

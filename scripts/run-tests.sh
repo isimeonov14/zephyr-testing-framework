@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Run the tests with Twister inside the project container.
-# Usage: scripts/run-tests.sh [all|unit|integration|system] [Twister options]
+# Usage: scripts/run-tests.sh [all|unit|integration|system|build] [Twister options]
 set -euo pipefail
 repo_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 
 level="${1:-all}"
 case "$level" in
     all) tags=() ;;
-    unit | integration | system) tags=(--tag "$level") ;;
+    unit | integration | system | build) tags=(--tag "$level") ;;
     *)
-        echo "Usage: $0 [all|unit|integration|system] [Twister options]" >&2
+        echo "Usage: $0 [all|unit|integration|system|build] [Twister options]" >&2
         exit 2
         ;;
 esac
@@ -23,9 +23,10 @@ cd "$(west topdir)"
 result=0
 # The board root must be absolute: Renode resolves the board's .resc file from it.
 west twister \
-    -T "$repo_dir/app" \
+    -T "$repo_dir/applications" -T "$repo_dir/tests" \
     --board-root "$repo_dir/boards" \
     -p native_sim -p nrf52840dk/nrf52840/renode \
+    -p nrf52840dk/nrf52840 -p nrf52_bsim/native \
     "${tags[@]}" \
     -O "$work_dir" --clobber-output --inline-logs \
     "$@" || result=$?

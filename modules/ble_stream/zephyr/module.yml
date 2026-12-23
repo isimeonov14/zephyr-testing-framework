@@ -1,0 +1,4 @@
+name: ble_stream
+build:
+  cmake: .
+  kconfig: Kconfig

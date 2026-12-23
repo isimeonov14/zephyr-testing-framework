@@ -1,0 +1,30 @@
+mainmenu "IMU sensor node"
+
+source "Kconfig.zephyr"
+
+configdefault HW_STACK_PROTECTION
+	default y
+
+menu "IMU application"
+
+config IMU_APP_SAMPLE_PERIOD_MS
+	int "Interval between samples (ms)"
+	range 1 60000
+	default 1000
+	help
+	  The interval does not depend on BLE or on how long a read takes. It is
+	  separate from the data rate configured in the sensor itself.
+
+config IMU_APP_MAX_FAILURES
+	int "Maximum consecutive acquisition failures"
+	range 1 1000
+	default 3
+	help
+	  Stop the sampling loop at this threshold. A successful sample resets
+	  the counter. The application does not reset or power-cycle the sensor.
+
+module = IMU_APP
+module-str = IMU application
+source "subsys/logging/Kconfig.template.log_config"
+
+endmenu
