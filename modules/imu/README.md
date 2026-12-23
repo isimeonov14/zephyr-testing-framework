@@ -69,6 +69,11 @@ The module logs as `portable_imu` and follows `CONFIG_LOG_DEFAULT_LEVEL`. To cha
 module, set for example `CONFIG_PORTABLE_IMU_LOG_LEVEL_DBG=y`. Errors are always returned to the
 caller, so the module also works with `CONFIG_LOG=n`.
 
+## Sending samples to another device
+
+`imu_packet.h` packs a sample and a sequence number into 28 bytes. Enable it with
+`CONFIG_IMU_PACKET=y`; it needs neither a sensor nor `CONFIG_PORTABLE_IMU`.
+
 ## Tests
 
 The unit test in `tests/unit/imu` and the integration test in

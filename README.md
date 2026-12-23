@@ -2,11 +2,18 @@
 
 ## What is this?
 
-A small, ready-to-use example of a modular [Zephyr](https://zephyrproject.org) application
-that is tested at every level without hardware. Use it to learn the tools, or copy it as the
-starting point for your own application.
+A small, ready-to-use example of modular [Zephyr](https://zephyrproject.org) applications that
+are tested without hardware. Use it to learn the tools, or copy it as the starting point for your
+own application.
 
-The example reads an LSM6DSO motion sensor (IMU) over I2C on an nRF52840.
+The example has two applications for the nRF52840:
+
+- [Sensor node](applications/sensor_node/README.md): reads an LSM6DSO motion sensor (IMU) and
+  streams the samples over BLE.
+- [Receiver](applications/receiver/README.md): connects to the sensor node and prints the samples.
+
+The BLE link is not encrypted: anyone nearby can read the data.
+
 [Twister](https://docs.zephyrproject.org/latest/develop/twister/index.html), Zephyr's test
 runner, builds and runs all tests:
 
@@ -16,7 +23,7 @@ runner, builds and runs all tests:
 | [Integration](tests/integration) | Does a module work with the real Zephyr kernel? | Ztest |
 | [System](tests/system) | Does the complete firmware work on an emulated board? | Renode, Robot Framework |
 
-Planned: a two-device radio test with BabbleSim, and running all tests in GitHub Actions.
+Planned: a BabbleSim test in which both applications communicate, and running all tests in GitHub Actions.
 
 ## Set it up
 
@@ -39,14 +46,15 @@ Run the tests inside the container:
 
 ```sh
 bash scripts/run-tests.sh                # all tests
-bash scripts/run-tests.sh unit           # or: integration, system
+bash scripts/run-tests.sh unit           # or: integration, system, build
 ```
 
 Reports are written to `build/twister/`.
 
 To build your own application on top of it:
 
-1. Replace `applications/sensor_node/src` and `modules/imu` with your code. Keep one module per responsibility.
+1. Replace the code in `applications/` and `modules/` with your own. Keep one module per
+   responsibility.
 2. Describe your hardware in `applications/sensor_node/app.overlay` and `boards/`.
 3. Copy the test closest to what you need and adapt it: see [Writing tests](docs/testing.md).
 
@@ -70,5 +78,6 @@ but they have no Zephyr support of their own, so this module adds it.
 
 - [Writing tests](docs/testing.md): how each example works and how to add your own
 - [Building and debugging](docs/building.md): firmware, container and versions
-- [Application](applications/sensor_node/README.md) and [IMU module](modules/imu/README.md)
+- Modules: [IMU](modules/imu/README.md), [BLE stream](modules/ble_stream/README.md) and
+  [fake IMU](modules/fake_imu/README.md)
 - API reference: run `cd docs && doxygen`, then open `docs/_build/html/index.html`

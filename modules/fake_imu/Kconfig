@@ -1,0 +1,4 @@
+config FAKE_IMU
+	bool "Fake IMU for simulated boards without a sensor bus"
+	default y
+	depends on DT_HAS_VND_FAKE_IMU_ENABLED && SENSOR

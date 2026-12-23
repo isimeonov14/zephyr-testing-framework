@@ -1,0 +1,5 @@
+description: Fake six-axis IMU for simulated boards. Every sample is different and predictable.
+
+compatible: "vnd,fake-imu"
+
+include: sensor-device.yaml

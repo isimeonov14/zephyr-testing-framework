@@ -1,0 +1,10 @@
+/* The simulated board has no I2C, so a fake IMU replaces the LSM6DSO. */
+/ {
+	aliases {
+		imu0 = &fake_imu;
+	};
+
+	fake_imu: fake-imu {
+		compatible = "vnd,fake-imu";
+	};
+};

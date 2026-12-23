@@ -2,7 +2,7 @@
 
 ```sh
 bash scripts/run-tests.sh                 # all tests
-bash scripts/run-tests.sh unit            # one level: unit, integration or system
+bash scripts/run-tests.sh unit            # one level: unit, integration, system or build
 bash scripts/run-tests.sh unit -v         # extra options go to Twister
 ```
 
@@ -57,7 +57,7 @@ each function returns:
 imu_read_ExpectAnyArgsAndReturn(-EIO);    /* Expect one call and return -EIO */
 ```
 
-A test fails if an expected call is missing or an unexpected call is made. The application
+A test fails if an expected call is missing or an unexpected call is made. The sensor node
 example has one test for each common feature:
 
 | To do this | Use |
@@ -68,11 +68,12 @@ example has one test for each common feature:
 | Return different values in sequence | Repeat the expectation |
 | Fill an output parameter | `f_ReturnThruPtr_name(&value)` |
 | Fill an output array | `f_ReturnArrayThruPtr_name(array, length)` |
+| Allow any number of calls | `f_IgnoreAndReturn(value)` |
 | Run your own function instead | `f_Stub(function)` |
 
-**Mocking a Zephyr driver:** Zephyr headers contain inline functions and macros that CMock
-cannot mock. Mock the driver instead: `src/i2c_bus.h` declares an I2C transfer function, CMock
-replaces it, and `src/devices.c` registers it as the I2C bus. The application code is unchanged.
+**Mock your modules, not Zephyr.** Zephyr headers contain inline functions and macros that CMock
+cannot mock. The sensor node calls Zephyr's drivers and Bluetooth only through `imu.h` and
+`ble_stream.h`, so mocking these two headers is enough.
 
 Twister reports each Unity program as one test case. The result of each `test_*` function is
 in its `handler.log`.
@@ -86,8 +87,13 @@ check unit conversion, error handling and concurrent access.
 ## System tests with Renode
 
 Renode emulates the nRF52840 and the sensor, and runs the same firmware you would flash. The
-Robot Framework test in `imu.robot` waits for lines on the emulated UART.
+Robot Framework test in `sensor_node.robot` waits for lines on the emulated UART.
 
 - `applications/sensor_node/testcase.yaml` connects the firmware to the Robot test.
 - `boards/nordic/nrf52840dk/support/` describes the emulated hardware.
 - `log.html` in the report folder shows each step of the test.
+
+## Build checks
+
+`run-tests.sh build` compiles both applications for the nRF52840 DK and for the BabbleSim board,
+without running them.

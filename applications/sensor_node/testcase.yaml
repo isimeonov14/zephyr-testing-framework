@@ -1,4 +1,13 @@
 tests:
+  build.sensor_node:
+    build_only: true
+    platform_allow:
+      - nrf52840dk/nrf52840
+      - nrf52_bsim/native
+    integration_platforms:
+      - nrf52840dk/nrf52840
+    tags:
+      - build
   system.sensor_node:
     platform_allow:
       - nrf52840dk/nrf52840/renode

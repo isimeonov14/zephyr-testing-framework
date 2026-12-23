@@ -8,7 +8,8 @@ All commands run inside the container, from the repository root.
 west build --no-sysbuild -b nrf52840dk/nrf52840 -d build/container/sensor_node applications/sensor_node
 ```
 
-Use `-b nrf52840dk/nrf52840/renode` for the emulated board. In VS Code, **Ctrl+Shift+B** builds
+For the second application, use `receiver` instead of `sensor_node`. Use
+`-b nrf52840dk/nrf52840/renode` for the emulated board. In VS Code, **Ctrl+Shift+B** builds
 the emulated board. **Terminal: Run Task** lists the test and documentation tasks.
 
 ## Debug in Renode

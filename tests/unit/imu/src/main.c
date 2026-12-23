@@ -1,11 +1,12 @@
 /** @file
- * @brief Unity example: test a pure function, without mocks.
+ * @brief Unity examples: test pure functions, without mocks.
  */
 #include <errno.h>
 #include <stdint.h>
 #include <string.h>
 
 #include <imu.h>
+#include <imu_packet.h>
 #include <unity.h>
 
 /** @brief Compare return values and strings for a table of inputs. */
@@ -46,4 +47,27 @@ void test_rejects_missing_buffer(void)
 
 	TEST_ASSERT_EQUAL_INT(-EINVAL, imu_format_micro(0, NULL, sizeof(output)));
 	TEST_ASSERT_EQUAL_INT(-EINVAL, imu_format_micro(0, output, 0));
+}
+
+/** @brief Compare arrays: the byte layout must match what the other device expects. */
+void test_packet_has_a_fixed_byte_layout(void)
+{
+	const struct imu_packet packet = {
+		.sequence = 0x04030201,
+		.sample = {.accel_u_ms2 = {1, -1, 0}, .gyro_u_radps = {0, 0, INT32_MIN}},
+	};
+	const uint8_t expected[IMU_PACKET_SIZE] = {
+		0x01, 0x02, 0x03, 0x04,
+		0x01, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80,
+	};
+	uint8_t bytes[IMU_PACKET_SIZE];
+	struct imu_packet decoded;
+
+	imu_packet_encode(&packet, bytes);
+	TEST_ASSERT_EQUAL_HEX8_ARRAY(expected, bytes, sizeof(bytes));
+
+	TEST_ASSERT_EQUAL_INT(0, imu_packet_decode(&decoded, bytes, sizeof(bytes)));
+	TEST_ASSERT_EQUAL_MEMORY(&packet, &decoded, sizeof(packet));
+	TEST_ASSERT_EQUAL_INT(-EINVAL, imu_packet_decode(&decoded, bytes, sizeof(bytes) - 1));
 }

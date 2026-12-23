@@ -1,16 +1,19 @@
-mainmenu "LSM6DSO example application"
+mainmenu "IMU sensor node"
 
 source "Kconfig.zephyr"
+
+configdefault HW_STACK_PROTECTION
+	default y
 
 menu "IMU application"
 
 config IMU_APP_SAMPLE_PERIOD_MS
-	int "Delay between sample requests (ms)"
+	int "Interval between samples (ms)"
 	range 1 60000
 	default 1000
 	help
-	  Sleep time between completed reads. Sensor I/O and console output add
-	  latency; this is not a precise sample rate or the sensor hardware ODR.
+	  The interval does not depend on BLE or on how long a read takes. It is
+	  separate from the data rate configured in the sensor itself.
 
 config IMU_APP_MAX_FAILURES
 	int "Maximum consecutive acquisition failures"

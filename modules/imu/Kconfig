@@ -13,3 +13,9 @@ module-str = portable IMU
 source "subsys/logging/Kconfig.template.log_config"
 
 endif
+
+config IMU_PACKET
+	bool "IMU sample packets"
+	help
+	  Convert IMU samples to and from bytes. Does not need a sensor, so a
+	  device that only receives samples can use it without PORTABLE_IMU.
