@@ -12,9 +12,9 @@ runner, builds and runs all tests:
 
 | Level | Question it answers | Tools |
 | --- | --- | --- |
-| [Unit](app/tests/unit) | Does one piece of code work on its own? | Unity, CMock |
-| [Integration](app/tests/integration) | Does a module work with the real Zephyr kernel? | Ztest |
-| [System](app/tests/system) | Does the complete firmware work on an emulated board? | Renode, Robot Framework |
+| [Unit](tests/unit) | Does one piece of code work on its own? | Unity, CMock |
+| [Integration](tests/integration) | Does a module work with the real Zephyr kernel? | Ztest |
+| [System](tests/system) | Does the complete firmware work on an emulated board? | Renode, Robot Framework |
 
 Planned: a two-device radio test with BabbleSim, and running all tests in GitHub Actions.
 
@@ -46,21 +46,19 @@ Reports are written to `build/twister/`.
 
 To build your own application on top of it:
 
-1. Replace `app/src` and `app/modules/imu` with your code. Keep one module per responsibility.
-2. Describe your hardware in `app/app.overlay` and `boards/`.
+1. Replace `applications/sensor_node/src` and `modules/imu` with your code. Keep one module per responsibility.
+2. Describe your hardware in `applications/sensor_node/app.overlay` and `boards/`.
 3. Copy the test closest to what you need and adapt it: see [Writing tests](docs/testing.md).
 
 ## Repository layout
 
 ```text
-app/                    The application
-|-- src/, include/      Application code
-|-- modules/imu/        Reusable IMU module
-`-- tests/              Unit, integration and system tests
+applications/           One folder per application
+modules/                Reusable modules, shared by applications and tests
+tests/                  Unit, integration and system tests
 boards/                 nRF52840 DK variant for Renode
 docker/                 Container image with all tools
 docs/                   Guides and Doxygen configuration
-modules/unity_cmock/    Connects Unity and CMock to Zephyr's build
 scripts/run-tests.sh    Runs the tests
 west.yml                Zephyr version and dependencies
 ```
@@ -72,5 +70,5 @@ but they have no Zephyr support of their own, so this module adds it.
 
 - [Writing tests](docs/testing.md): how each example works and how to add your own
 - [Building and debugging](docs/building.md): firmware, container and versions
-- [Application](app/README.md) and [IMU module](app/modules/imu/README.md)
+- [Application](applications/sensor_node/README.md) and [IMU module](modules/imu/README.md)
 - API reference: run `cd docs && doxygen`, then open `docs/_build/html/index.html`

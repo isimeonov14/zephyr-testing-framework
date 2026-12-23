@@ -1,5 +1,5 @@
 tests:
-  app.system.renode:
+  system.sensor_node:
     platform_allow:
       - nrf52840dk/nrf52840/renode
     integration_platforms:
@@ -10,7 +10,7 @@ tests:
     harness: robot
     harness_config:
       robot_testsuite:
-        - tests/system/renode/imu.robot
+        - ../../tests/system/sensor_node.robot
       robot_option:
         - --verbose
         - --keep-renode-output

@@ -11,8 +11,8 @@
         "-b",
         "nrf52840dk/nrf52840/renode",
         "-d",
-        "${workspaceFolder}/build/container/app",
-        "${workspaceFolder}/app"
+        "${workspaceFolder}/build/container/sensor_node",
+        "${workspaceFolder}/applications/sensor_node"
       ],
       "options": {
         "cwd": "/workspace"

@@ -71,6 +71,6 @@ caller, so the module also works with `CONFIG_LOG=n`.
 
 ## Tests
 
-The unit test in `app/tests/unit/imu_format` and the integration test in
-`app/tests/integration/imu` cover this module. Copy them along with it and adjust the module
-path in their `CMakeLists.txt`. See [Writing tests](../../../docs/testing.md).
+The unit test in `tests/unit/imu` and the integration test in
+`tests/integration/imu` cover this module. Copy them along with it and adjust the module
+path in their `CMakeLists.txt`. See [Writing tests](../../docs/testing.md).

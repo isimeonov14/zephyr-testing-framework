@@ -5,7 +5,7 @@ All commands run inside the container, from the repository root.
 ## Build the firmware
 
 ```sh
-west build --no-sysbuild -b nrf52840dk/nrf52840 -d build/container/app app
+west build --no-sysbuild -b nrf52840dk/nrf52840 -d build/container/sensor_node applications/sensor_node
 ```
 
 Use `-b nrf52840dk/nrf52840/renode` for the emulated board. In VS Code, **Ctrl+Shift+B** builds
@@ -16,7 +16,7 @@ the emulated board. **Terminal: Run Task** lists the test and documentation task
 Build for the emulated board, then start Renode with `renode --console --disable-xwt` and enter:
 
 ```text
-$elf=@/workspace/zephyr-testing-framework/build/container/app/zephyr/zephyr.elf
+$elf=@/workspace/zephyr-testing-framework/build/container/sensor_node/zephyr/zephyr.elf
 include @/workspace/zephyr-testing-framework/boards/nordic/nrf52840dk/support/nrf52840_lsm6dso.resc
 machine StartGdbServer 3333 true
 ```

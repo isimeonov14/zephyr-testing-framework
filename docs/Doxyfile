@@ -1,7 +1,7 @@
 PROJECT_NAME           = "IMU application and module"
 OUTPUT_DIRECTORY       = _build
-INPUT                  = ../README.md testing.md building.md ../app/README.md \
-                         ../app/modules/imu/README.md ../app/include ../app/modules/imu/include
+INPUT                  = ../README.md testing.md building.md ../applications/sensor_node/README.md \
+                         ../modules/imu/README.md ../applications/sensor_node/include ../modules/imu/include
 USE_MDFILE_AS_MAINPAGE = ../README.md
 RECURSIVE              = YES
 FILE_PATTERNS          = *.h *.md

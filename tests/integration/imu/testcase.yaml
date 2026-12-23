@@ -1,5 +1,5 @@
 tests:
-  app.integration.imu:
+  integration.imu:
     platform_allow:
       - native_sim
     integration_platforms:

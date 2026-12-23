@@ -23,7 +23,7 @@ cd "$(west topdir)"
 result=0
 # The board root must be absolute: Renode resolves the board's .resc file from it.
 west twister \
-    -T "$repo_dir/app" \
+    -T "$repo_dir/applications" -T "$repo_dir/tests" \
     --board-root "$repo_dir/boards" \
     -p native_sim -p nrf52840dk/nrf52840/renode \
     "${tags[@]}" \

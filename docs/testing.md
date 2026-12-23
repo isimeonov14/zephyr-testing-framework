@@ -15,10 +15,10 @@ Use the lowest level that can answer your question. Lower levels are faster and 
 
 | You want to test | Level | Example to copy |
 | --- | --- | --- |
-| A function without dependencies | Unit, Unity | `app/tests/unit/imu_format` |
-| Decisions and error handling, with dependencies replaced | Unit, Unity and CMock | `app/tests/unit/application` |
-| A module with real threads, mutexes or devices | Integration, Ztest | `app/tests/integration/imu` |
-| The complete firmware with its real drivers | System, Renode | `app/tests/system/renode` |
+| A function without dependencies | Unit, Unity | `tests/unit/imu` |
+| Decisions and error handling, with dependencies replaced | Unit, Unity and CMock | `tests/unit/sensor_node` |
+| A module with real threads, mutexes or devices | Integration, Ztest | `tests/integration/imu` |
+| The complete firmware with its real drivers | System, Renode | `tests/system` |
 
 Each unit and integration test is a small Zephyr application:
 
@@ -88,6 +88,6 @@ check unit conversion, error handling and concurrent access.
 Renode emulates the nRF52840 and the sensor, and runs the same firmware you would flash. The
 Robot Framework test in `imu.robot` waits for lines on the emulated UART.
 
-- `app/testcase.yaml` connects the firmware to the Robot test.
+- `applications/sensor_node/testcase.yaml` connects the firmware to the Robot test.
 - `boards/nordic/nrf52840dk/support/` describes the emulated hardware.
 - `log.html` in the report folder shows each step of the test.

@@ -1,13 +1,12 @@
 # IMU application
 
-Reads an LSM6DSO sensor through the reusable [IMU module](modules/imu/README.md) and prints
+Reads an LSM6DSO sensor through the reusable [IMU module](../../modules/imu/README.md) and prints
 each sample on the console.
 
 | File | Responsibility |
 | --- | --- |
 | `src/main.c` | Start the application |
 | `src/application.c` | Check the sensor's identity, read samples, handle failures, print output |
-| `modules/imu` | Read and format samples, independent of the application |
 | `app.overlay` | Sensor wiring and settings |
 | `Kconfig` | Application options |
 
@@ -19,4 +18,4 @@ each sample on the console.
    resets the count.
 
 The system test checks the console lines `IMU_SYS_TEST_START`, `WHO_AM_I`, `IMU_INIT_OK` and
-`IMU_SAMPLE_OK`, so update `tests/system/renode/imu.robot` if you change them.
+`IMU_SAMPLE_OK`, so update `tests/system/sensor_node.robot` if you change them.

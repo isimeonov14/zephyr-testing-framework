@@ -23,10 +23,10 @@
         "terminal.integrated.defaultProfile.linux": "bash",
         "python.defaultInterpreterPath": "/opt/venv/bin/python",
         "cmake.configureOnOpen": false,
-        "cmake.sourceDirectory": "${workspaceFolder}/app",
-        "cmake.buildDirectory": "${workspaceFolder}/build/container/app",
+        "cmake.sourceDirectory": "${workspaceFolder}/applications/sensor_node",
+        "cmake.buildDirectory": "${workspaceFolder}/build/container/sensor_node",
         "C_Cpp.default.compilerPath": "/opt/zephyr-sdk-1.0.1/gnu/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc",
-        "C_Cpp.default.compileCommands": "${workspaceFolder}/build/container/app/compile_commands.json",
+        "C_Cpp.default.compileCommands": "${workspaceFolder}/build/container/sensor_node/compile_commands.json",
         "C_Cpp.default.intelliSenseMode": "linux-gcc-arm"
       }
     }
