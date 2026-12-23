@@ -3,8 +3,17 @@ tests:
     build_only: true
     platform_allow:
       - nrf52840dk/nrf52840
-      - nrf52_bsim/native
     integration_platforms:
       - nrf52840dk/nrf52840
     tags:
       - build
+  # The image for the test in tests/radio/streaming
+  radio.receiver:
+    build_only: true
+    platform_allow:
+      - nrf52_bsim/native
+    tags:
+      - radio
+    harness: bsim
+    harness_config:
+      bsim_exe_name: receiver

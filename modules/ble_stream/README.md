@@ -18,3 +18,5 @@ Add the module's path to `EXTRA_ZEPHYR_MODULES`, and set `CONFIG_BLE_STREAM=y` a
 - **The data is not protected.** There is no pairing or encryption, so anyone nearby can connect
   and read it. Add both before sending private data.
 - **One receiver at a time**, and at most `BLE_STREAM_MAX_LEN` (62) bytes per packet.
+
+The radio test in `tests/radio/ble_stream` covers this module. Copy it along with the module.
